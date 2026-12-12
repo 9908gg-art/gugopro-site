@@ -23,17 +23,28 @@
         MODEL_PREFERENCE_KEY: 'gugopro_ai_tutor_model_preference_v1',
         MODEL_DISABLED_KEY: 'gugopro_ai_tutor_disabled_models_v1',
         DYNAMIC_MODELS_CACHE_KEY: 'gugopro_dynamic_models_catalog_cache_v2',
-        REQUEST_TIMEOUT_MS: 16000
+        DYNAMIC_SPEECH_MODELS_CACHE_KEY: 'gugopro_dynamic_speech_models_cache_v1',
+        REQUEST_TIMEOUT_MS: 16000,
+        SPEECH_REQUEST_TIMEOUT_MS: 60000
     };
 
     const MODEL_TEXT_CAPABILITIES = new Set(['text_generation', 'chat_dialog']);
     const MODEL_EXCLUDED_TOKENS = /embedding|aqa|tts|speech|audio|live|ocr|image[_-]?gen|robotics|computer[-_]?use|deep[-_]?research|veo|lyria/i;
+    const SPEECH_EXCLUDED_TOKENS = /live|lyria|transcribe|native[-_]?audio|embedding/i;
+    const DEFAULT_SPEECH_MODELS = [
+        { api_name: 'gemini-3.8-flash-lite-tts', display_name: 'Gemini 3.8 Flash Lite TTS', score: 9.6, dailyQuota: 10 },
+        { api_name: 'gemini-3.8-flash-tts', display_name: 'Gemini 3.8 Flash TTS', score: 9.6, dailyQuota: 10 },
+        { api_name: 'gemini-3.1-flash-tts', display_name: 'Gemini 3.1 Flash TTS', score: 9.2, dailyQuota: 10 },
+        { api_name: 'gemini-2.5-flash-tts', display_name: 'Gemini 2.5 Flash TTS', score: 8.9, dailyQuota: 10 }
+    ];
 
     const state = {
         availableModels: [],
+        speechModels: [],
         disabledModels: new Set(),
         modelBusyStates: new Map(),
         currentModel: null,
+        currentSpeechModel: null,
         currentModelIndex: 0,
         modelCatalogPromise: null,
         apiKeys: [],
@@ -311,6 +322,50 @@
         };
     }
 
+    function isEligibleSpeechModel(model) {
+        if (!model || model.is_free_tier !== true || model.requires_billing_account === true || model.is_rest_compatible === false) return false;
+        if (getModelDailyQuota(model) <= 0) return false;
+
+        const name = String(model.api_name || model.name || '').toLowerCase();
+        const category = String(model.category || '').toLowerCase();
+        const fineCategory = String(model.fine_category || '').toLowerCase();
+        const capabilities = Array.isArray(model.capabilities) ? model.capabilities.map(i => String(i).toLowerCase()) : [];
+
+        if (SPEECH_EXCLUDED_TOKENS.test(name) || SPEECH_EXCLUDED_TOKENS.test(category)) return false;
+
+        return name.includes('tts')
+            || fineCategory === 'speech'
+            || capabilities.includes('tts')
+            || capabilities.includes('text_to_speech');
+    }
+
+    function normaliseSpeechModel(m) {
+        if (!m || typeof m !== 'object' || !isEligibleSpeechModel(m)) return null;
+        const name = String(m.api_name || m.name || '').replace(/^models\//, '').trim();
+        if (!name || !/^[a-zA-Z0-9][a-zA-Z0-9.\-]+$/.test(name)) return null;
+        return {
+            api_name: name,
+            display_name: String(m.display_name || name),
+            score: Number.isFinite(Number(m.model_score)) ? Number(m.model_score) : 0,
+            dailyQuota: getModelDailyQuota(m)
+        };
+    }
+
+    function loadCachedSpeechModelsFallback() {
+        try {
+            const cachedSpeech = JSON.parse(localStorage.getItem(CONFIG.DYNAMIC_SPEECH_MODELS_CACHE_KEY) || '[]');
+            if (Array.isArray(cachedSpeech) && cachedSpeech.length > 0) {
+                state.speechModels = cachedSpeech;
+                state.currentSpeechModel = state.speechModels[0]?.api_name || null;
+                return;
+            }
+        } catch (_) {}
+        if (state.speechModels.length === 0) {
+            state.speechModels = DEFAULT_SPEECH_MODELS.map(m => ({ ...m }));
+            state.currentSpeechModel = state.speechModels[0]?.api_name || null;
+        }
+    }
+
     async function fetchModels({ force = false } = {}) {
         if (state.modelCatalogPromise && !force) return state.modelCatalogPromise;
         loadDisabledModels();
@@ -332,6 +387,23 @@
                     const exist = uniqueMap.get(m.api_name);
                     if (!exist || m.score > exist.score) uniqueMap.set(m.api_name, m);
                 });
+
+                const parsedSpeech = rawList.map(normaliseSpeechModel).filter(Boolean);
+                const uniqueSpeechMap = new Map();
+                parsedSpeech.forEach(m => {
+                    const exist = uniqueSpeechMap.get(m.api_name);
+                    if (!exist || m.score > exist.score) uniqueSpeechMap.set(m.api_name, m);
+                });
+
+                if (uniqueSpeechMap.size > 0) {
+                    state.speechModels = Array.from(uniqueSpeechMap.values()).sort((a, b) => b.score - a.score || a.display_name.localeCompare(b.display_name));
+                    state.currentSpeechModel = state.speechModels[0]?.api_name || null;
+                    try {
+                        localStorage.setItem(CONFIG.DYNAMIC_SPEECH_MODELS_CACHE_KEY, JSON.stringify(state.speechModels));
+                    } catch (_) {}
+                } else if (state.speechModels.length === 0) {
+                    loadCachedSpeechModelsFallback();
+                }
 
                 if (uniqueMap.size > 0) {
                     state.availableModels = Array.from(uniqueMap.values()).sort((a, b) => b.score - a.score || a.display_name.localeCompare(b.display_name));
@@ -357,6 +429,9 @@
                             window.dispatchEvent(new CustomEvent('gugopro:models-updated'));
                         }
                     } catch (_) {}
+                }
+                if (state.speechModels.length === 0) {
+                    loadCachedSpeechModelsFallback();
                 }
                 return state.availableModels;
             } finally {
@@ -664,6 +739,265 @@
 
         const result = await generateText(payloadContents, { temperature: 0.1 });
         return (result?.text || '').trim();
+    }
+
+    /**
+     * 將 Gemini TTS 回傳的 Base64 音訊資料（audio/L16;rate=24000 或 audio/pcm）封裝為可播放之 WAV Blob；
+     * 若原格式已是 wav / mp3 / ogg / webm 等已封裝容器，則直接轉為 Blob。
+     */
+    function pcmBase64ToWavBlob(base64Data, mimeType = 'audio/L16;rate=24000') {
+        const cleanB64 = String(base64Data || '').replace(/^data:[^;]+;base64,/, '').trim();
+        if (!cleanB64) throw new Error('EMPTY_AUDIO_DATA');
+
+        const binaryStr = atob(cleanB64);
+        const bytes = new Uint8Array(binaryStr.length);
+        for (let i = 0; i < binaryStr.length; i++) {
+            bytes[i] = binaryStr.charCodeAt(i);
+        }
+
+        const lowerMime = String(mimeType || '').toLowerCase();
+        const isRawPcm = lowerMime.includes('l16') || lowerMime.includes('pcm') || !lowerMime;
+        if (!isRawPcm) {
+            return new Blob([bytes], { type: mimeType.split(';')[0] || 'audio/wav' });
+        }
+
+        const rateMatch = lowerMime.match(/rate=(\d+)/);
+        const channelsMatch = lowerMime.match(/channels=(\d+)/);
+        const sampleRate = rateMatch ? Math.max(8000, parseInt(rateMatch[1], 10)) : 24000;
+        const numChannels = channelsMatch ? Math.max(1, parseInt(channelsMatch[1], 10)) : 1;
+        const bitsPerSample = 16;
+        const blockAlign = numChannels * (bitsPerSample / 8);
+        const byteRate = sampleRate * blockAlign;
+        const dataSize = bytes.byteLength;
+
+        const wavBuffer = new ArrayBuffer(44 + dataSize);
+        const view = new DataView(wavBuffer);
+
+        function writeAscii(offset, str) {
+            for (let i = 0; i < str.length; i++) {
+                view.setUint8(offset + i, str.charCodeAt(i));
+            }
+        }
+
+        writeAscii(0, 'RIFF');
+        view.setUint32(4, 36 + dataSize, true);
+        writeAscii(8, 'WAVE');
+        writeAscii(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, numChannels, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, byteRate, true);
+        view.setUint16(32, blockAlign, true);
+        view.setUint16(34, bitsPerSample, true);
+        writeAscii(36, 'data');
+        view.setUint32(40, dataSize, true);
+
+        new Uint8Array(wavBuffer, 44).set(bytes);
+        return new Blob([wavBuffer], { type: 'audio/wav' });
+    }
+
+    async function executeSpeechRequest(payload, options = {}) {
+        loadApiKeys();
+        const allKeys = getApiKeys();
+        if (allKeys.length === 0) {
+            const err = new Error('MISSING_API_KEY');
+            err.code = 'MISSING_API_KEY';
+            err.friendlyMessage = ERROR_EXPLANATIONS['MISSING_API_KEY'];
+            throw err;
+        }
+
+        if (state.speechModels.length === 0) {
+            await fetchModels();
+        }
+        if (state.speechModels.length === 0) {
+            loadCachedSpeechModelsFallback();
+        }
+
+        const queue = [...state.speechModels];
+        const attemptedModels = [];
+        let lastError = null;
+
+        const keyQueue = [
+            allKeys[state.activeKeyIndex] || allKeys[0],
+            ...allKeys.filter((_, idx) => idx !== state.activeKeyIndex)
+        ];
+
+        for (let kIdx = 0; kIdx < keyQueue.length; kIdx++) {
+            const currentApiKey = keyQueue[kIdx];
+
+            for (let i = 0; i < queue.length; i++) {
+                const model = queue[i];
+                attemptedModels.push(`${model.api_name}[Key-${kIdx + 1}]`);
+                state.currentSpeechModel = model.api_name;
+
+                if (typeof options.onModelAttempt === 'function') {
+                    options.onModelAttempt(model.api_name, i, queue.length);
+                }
+
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model.api_name)}:generateContent?key=${encodeURIComponent(currentApiKey)}`;
+
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), CONFIG.SPEECH_REQUEST_TIMEOUT_MS);
+
+                    const response = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload),
+                        signal: controller.signal
+                    });
+                    clearTimeout(timeoutId);
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        const parts = data?.candidates?.[0]?.content?.parts || [];
+                        const audioPart = parts.find(p => p?.inlineData?.data && String(p.inlineData.mimeType || '').toLowerCase().startsWith('audio/'));
+                        if (!audioPart) throw new Error('EMPTY_AUDIO_RESPONSE');
+
+                        if (window.GugoProGlobalAIQuota?.recordUsage) {
+                            window.GugoProGlobalAIQuota.recordUsage(1, model.api_name);
+                        }
+                        state.modelBusyStates.delete(model.api_name);
+
+                        if (typeof options.onSuccess === 'function') {
+                            options.onSuccess(model.api_name);
+                        }
+
+                        return {
+                            audioBase64: audioPart.inlineData.data,
+                            mimeType: audioPart.inlineData.mimeType,
+                            raw: data,
+                            modelName: model.api_name
+                        };
+                    }
+
+                    if ([401, 403].includes(response.status)) {
+                        console.warn(`[GugoAICore] Key (${maskApiKey(currentApiKey)}) 回應 ${response.status} 權限無效，嘗試備援 Key...`);
+                        lastError = new Error(`HTTP_${response.status}`);
+                        lastError.status = response.status;
+                        lastError.code = `HTTP_${response.status}`;
+                        lastError.friendlyMessage = ERROR_EXPLANATIONS[`HTTP_${response.status}`];
+                        break;
+                    }
+
+                    if ([404, 429, 500, 503].includes(response.status)) {
+                        const nextModel = queue[i + 1];
+                        const failedName = model.display_name || model.api_name;
+                        const nextName = nextModel ? (nextModel.display_name || nextModel.api_name) : '備用模型';
+
+                        let reasonText = '';
+                        if (response.status === 404) reasonText = '模型節點維護中 (404)';
+                        else if (response.status === 429) reasonText = '免費用量暫時飽和 (429)';
+                        else reasonText = `伺服器負載忙碌 (${response.status})`;
+
+                        console.warn(`[GugoAICore] ${failedName} ${reasonText}，正在為您切換至 ${nextName}...`);
+
+                        const fallbackDetail = {
+                            failedModel: model.api_name,
+                            failedDisplayName: failedName,
+                            nextModel: nextModel?.api_name,
+                            nextDisplayName: nextName,
+                            status: response.status,
+                            reason: reasonText,
+                            friendlyMessage: response.status === 404
+                                ? `⚠️ 模型 ${failedName} 節點維護中，已自動為您切換至 ${nextName} 繼續合成...`
+                                : `⚡ 模型 ${failedName} 負載較高，已為您無縫切換至 ${nextName} 繼續服務。`
+                        };
+
+                        if (typeof options.onModelFallback === 'function') {
+                            options.onModelFallback(fallbackDetail);
+                        }
+
+                        window.dispatchEvent(new CustomEvent('gugopro:model-fallback', { detail: fallbackDetail }));
+
+                        state.modelBusyStates.set(model.api_name, { status: response.status, time: Date.now() });
+                        lastError = new Error(`HTTP_${response.status}`);
+                        lastError.status = response.status;
+                        lastError.code = `HTTP_${response.status}`;
+                        lastError.friendlyMessage = ERROR_EXPLANATIONS[`HTTP_${response.status}`];
+                        continue;
+                    }
+
+                    const otherError = new Error(`HTTP_${response.status}`);
+                    otherError.status = response.status;
+                    otherError.code = `HTTP_${response.status}`;
+                    otherError.friendlyMessage = ERROR_EXPLANATIONS[`HTTP_${response.status}`] || `⚠️ 伺服器回應異常 (${response.status})`;
+                    throw otherError;
+
+                } catch (err) {
+                    if (err.name === 'AbortError') {
+                        const nextModel = queue[i + 1];
+                        const failedName = model.display_name || model.api_name;
+                        const nextName = nextModel ? (nextModel.display_name || nextModel.api_name) : '備用模型';
+
+                        const timeoutDetail = {
+                            failedModel: model.api_name,
+                            failedDisplayName: failedName,
+                            nextModel: nextModel?.api_name,
+                            nextDisplayName: nextName,
+                            status: 504,
+                            reason: '連線反應逾時 (504)',
+                            friendlyMessage: `🌐 連線反應逾時，正在為您切換至 ${nextName} 重試...`
+                        };
+
+                        if (typeof options.onModelFallback === 'function') {
+                            options.onModelFallback(timeoutDetail);
+                        }
+
+                        window.dispatchEvent(new CustomEvent('gugopro:model-fallback', { detail: timeoutDetail }));
+
+                        state.modelBusyStates.set(model.api_name, { status: 'TIMEOUT', time: Date.now() });
+                        lastError = new Error('TIMEOUT');
+                        lastError.status = 504;
+                        lastError.code = 'HTTP_504';
+                        lastError.friendlyMessage = ERROR_EXPLANATIONS['HTTP_504'];
+                        continue;
+                    }
+                    lastError = err;
+                }
+            }
+        }
+
+        const exhaustedError = lastError || new Error('ALL_MODELS_EXHAUSTED');
+        exhaustedError.code = 'ALL_MODELS_EXHAUSTED';
+        exhaustedError.friendlyMessage = ERROR_EXPLANATIONS['ALL_MODELS_EXHAUSTED'];
+        exhaustedError.circuitBreaker = true;
+        exhaustedError.attemptedModels = attemptedModels;
+        throw exhaustedError;
+    }
+
+    async function generateSpeech(text, options = {}) {
+        const cleanText = String(text || '').trim();
+        if (!cleanText) throw new Error('EMPTY_SPEECH_TEXT');
+
+        const voiceName = String(options.voiceName || 'Aoede').trim() || 'Aoede';
+        const stylePrompt = String(options.stylePrompt || '').trim();
+        const promptText = stylePrompt ? `${stylePrompt}\n${cleanText}` : cleanText;
+
+        const payload = {
+            contents: [{ role: 'user', parts: [{ text: promptText }] }],
+            generationConfig: {
+                responseModalities: ['AUDIO'],
+                speechConfig: {
+                    voiceConfig: {
+                        prebuiltVoiceConfig: {
+                            voiceName
+                        }
+                    }
+                }
+            }
+        };
+
+        const res = await executeSpeechRequest(payload, options);
+        const audioBlob = pcmBase64ToWavBlob(res.audioBase64, res.mimeType);
+
+        return {
+            audioBlob,
+            audioBase64: res.audioBase64,
+            mimeType: res.mimeType,
+            modelName: res.modelName
+        };
     }
 
     const UI_I18N = {
@@ -1059,6 +1393,10 @@
         generateText,
         generateJSON,
         transcribeAudio,
+        getAvailableSpeechModels: () => [...state.speechModels],
+        getSpeechModelQueue: () => [...state.speechModels],
+        generateSpeech,
+        pcmBase64ToWavBlob,
         getFriendlyErrorMessage,
         // 全新共用 UI 組件介面
         openApiKeyModal,
@@ -1101,6 +1439,7 @@
                 syncGlobalQuotaLimit();
             }
         } catch (_) {}
+        loadCachedSpeechModelsFallback();
         fetchModels({ force: false });
     });
 
