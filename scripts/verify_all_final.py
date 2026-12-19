@@ -15,7 +15,7 @@ passed_all = True
 def get_site_html_files():
     files = []
     for dirpath, dirnames, filenames in os.walk(ROOT_DIR):
-        dirnames[:] = [d for d in dirnames if d not in ['.git', 'node_modules', '_backup_seo_fix', '隨時可刪', 'scratch']]
+        dirnames[:] = [d for d in dirnames if d not in ['.git', 'node_modules', '_backup_seo_fix', '隨時可刪', 'scratch', 'Google Ai Studio開發用檔案', '替換用檔案', 'LOGO_確認用']]
         for f in filenames:
             if f.endswith('.html'):
                 files.append(os.path.join(dirpath, f))
