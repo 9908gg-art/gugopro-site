@@ -285,7 +285,7 @@
         [en ? '/tools/ai/english-speaking-tutor.html?lang=en' : '/tools/ai/english-speaking-tutor.html', labels.aiTutor],
         [en ? '/tools/ai/realtime-translator.html?lang=en' : '/tools/ai/realtime-translator.html', labels.aiTranslator],
         [en ? '/tools/ai/tarot-master.html?lang=en' : '/tools/ai/tarot-master.html', labels.aiTarot],
-        ['https://quota.gugopro.com/', labels.aiQuota],
+        ['https://gugopro.com/tools/developer/gemini-rate-limits.html', labels.aiQuota],
         ['/amazon/', labels.aiAmazon],
         [en ? '/tools/health/tdee-macros-calculator.html?lang=en' : '/tools/health/tdee-macros-calculator.html', labels.aiNutrition],
         [en ? '/tools/health/weight-loss-planner.html?lang=en' : '/tools/health/weight-loss-planner.html', labels.aiFitness],
