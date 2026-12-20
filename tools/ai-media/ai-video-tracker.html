@@ -295,6 +295,850 @@
     background: #143552;
 }
 
+/* ==========================================================================
+   需求 A：新手專屬「柔和呼吸光暈 ＋ 高對比步驟氣泡引導」（無追蹤時固定顯示）
+   ========================================================================== */
+@keyframes onboardBreathe {
+    0%, 100% {
+        box-shadow: 0 0 0 2px rgba(103, 229, 244, 0.9), 0 0 14px rgba(103, 229, 244, 0.42);
+        border-color: #67e5f4;
+    }
+    50% {
+        box-shadow: 0 0 0 5px rgba(103, 229, 244, 0.32), 0 0 28px rgba(103, 229, 244, 0.8);
+        border-color: #b4f6ff;
+    }
+}
+@keyframes confirmAddPulse {
+    0%, 100% {
+        box-shadow: 0 0 0 2px rgba(103, 229, 244, 0.92), 0 0 16px rgba(103, 229, 244, 0.55);
+        filter: brightness(1);
+    }
+    50% {
+        box-shadow: 0 0 0 6px rgba(114, 244, 189, 0.45), 0 0 30px rgba(103, 229, 244, 0.95);
+        filter: brightness(1.14);
+    }
+}
+.onboard-glow {
+    position: relative;
+    z-index: 60 !important;
+    animation: onboardBreathe 2.1s ease-in-out infinite !important;
+}
+#confirmAdd.confirm-add-pulse {
+    position: relative;
+    z-index: 61 !important;
+    animation: confirmAddPulse 1.35s ease-in-out infinite !important;
+}
+/* 解析預覽內：讓「加入追蹤」成為最醒目主角，取消鈕改為清爽低干擾樣式 */
+.meta-preview #cancelPreview {
+    background: #163049;
+    border: 1px solid #385a7a;
+    color: #cfe2f4;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: none;
+}
+.meta-preview #cancelPreview:hover {
+    background: #1f4161;
+    border-color: #5c88b0;
+    color: #fff;
+}
+/* 修正既有 CSS 優先權問題：.meta-copy small 覆寫了 .core-prompt[hidden] 導致正確辨識仍誤顯示警告 */
+.meta-copy small.core-prompt[hidden],
+.meta-preview:not(.needs-manual) .core-prompt {
+    display: none !important;
+}
+.meta-preview.needs-manual .core-prompt:not([hidden]) {
+    display: block !important;
+    color: #ffd27a;
+}
+
+/* 修正既有追蹤標籤刪除鈕樣式（原 CSS 寫 data-remove，HTML 為 data-remove-id） */
+.tracked-tags .tag button[data-remove-id] {
+    border: 0;
+    background: transparent;
+    color: #9eb6cb;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    padding: 2px 4px;
+    margin-left: auto;
+    flex: 0 0 auto;
+    border-radius: 4px;
+    transition: color .15s, background .15s;
+}
+.tracked-tags .tag button[data-remove-id]:hover,
+.tracked-tags .tag button[data-remove-id]:active {
+    color: #ff9aa5;
+    background: rgba(255, 113, 128, 0.16);
+}
+
+/* 高對比亮色引導氣泡卡片，與深色背景清楚區分界線 */
+.onboard-bubble {
+    position: fixed;
+    z-index: 9990;
+    width: max-content;
+    max-width: min(330px, calc(100vw - 16px));
+    background: linear-gradient(155deg, #f2fcff 0%, #d8f4ff 100%);
+    border: 2px solid #38bdf8;
+    border-radius: 12px;
+    padding: 9px 12px 10px;
+    color: #06182c;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72), 0 0 0 3px rgba(103, 229, 244, 0.34), 0 0 24px rgba(56, 189, 248, 0.45);
+    pointer-events: auto;
+    transition: opacity .18s ease;
+}
+.onboard-bubble[hidden] {
+    display: none !important;
+}
+.onboard-bubble::before {
+    content: '';
+    position: absolute;
+    left: var(--arrow-x, 28px);
+    width: 10px;
+    height: 10px;
+    background: #eefbff;
+    border-left: 2px solid #38bdf8;
+    border-top: 2px solid #38bdf8;
+    transform: translateX(-50%) rotate(45deg);
+}
+.onboard-bubble[data-pos="bottom"]::before {
+    top: -7px;
+}
+.onboard-bubble[data-pos="top"]::before {
+    bottom: -7px;
+    transform: translateX(-50%) rotate(225deg);
+    background: #daf4ff;
+}
+.onboard-bubble-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 5px;
+}
+.onboard-step-pill {
+    display: inline-flex;
+    align-items: center;
+    background: #0284c7;
+    color: #ffffff;
+    border-radius: 999px;
+    padding: 1px 9px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .04em;
+}
+.onboard-skip {
+    border: 1px solid rgba(6, 24, 44, 0.22);
+    background: rgba(6, 24, 44, 0.08);
+    color: #163554;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1.4;
+    transition: background .15s, color .15s, border-color .15s;
+}
+.onboard-skip:hover, .onboard-skip:active {
+    background: #ef4444;
+    border-color: #ef4444;
+    color: #fff;
+}
+.onboard-bubble-text {
+    font-size: 13px;
+    line-height: 1.45;
+    font-weight: 700;
+    color: #06182c;
+}
+
+/* 桌面端完全隱藏手機專屬篩選收納列，確保零影響電腦版既有工具列 */
+.mobile-tools-bar {
+    display: none !important;
+}
+
+/* ==========================================================================
+   全裝置（電腦 / 平板 / 手機）影集摺疊展開 ＋ 動態浮動收合按鈕
+   ========================================================================== */
+.series-group:not(.is-expanded) .card.folded-card {
+    display: none !important;
+}
+.series-group-heading[data-heading-toggle] {
+    cursor: pointer;
+}
+.series-group-heading h4 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+.series-group-chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--cyan);
+    transition: transform .2s ease;
+    flex-shrink: 0;
+}
+.series-group.is-expanded .series-group-chevron {
+    transform: rotate(180deg);
+}
+.series-group-toggle {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 10px;
+    min-height: 38px;
+    padding: 7px 14px;
+    border-radius: 9px;
+    border: 1px solid #2e5678;
+    background: linear-gradient(145deg, #102a43, #0c2136);
+    color: var(--cyan);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .18s, border-color .18s, color .18s;
+    touch-action: manipulation;
+}
+.series-group-toggle:hover,
+.series-group-toggle:active {
+    background: #173c5f;
+    border-color: var(--cyan);
+    color: #fff;
+}
+
+/* 動態浮動收合鈕：展開任一影集時固定浮現於畫面底部中央，不需捲到底即可一鍵收合並回到該影集頂部 */
+.floating-collapse-fab {
+    position: fixed;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translate(-50%, 16px);
+    z-index: 9985;
+    max-width: calc(100vw - 24px);
+    border: 1.5px solid #67e5f4;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(12, 42, 68, 0.96), rgba(17, 65, 102, 0.96));
+    color: #f0fbff;
+    padding: 9px 18px;
+    min-height: 40px;
+    font-weight: 800;
+    font-size: 13px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 18px rgba(103, 229, 244, 0.35);
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .22s ease, transform .22s ease, background .18s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    touch-action: manipulation;
+}
+.floating-collapse-fab.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+}
+.floating-collapse-fab:hover,
+.floating-collapse-fab:active {
+    background: linear-gradient(135deg, #15517d, #1c6ea4);
+    border-color: #a8f4ff;
+    color: #fff;
+}
+
+/* ==========================================================================
+   需求 C：動態視口 dvh、安全邊距與平板/觸控裝置優化
+   ========================================================================== */
+:root {
+    --kb-inset: 0px;
+}
+.shell {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px) + var(--kb-inset, 0px));
+}
+@media (min-width: 951px) {
+    .tracking-sidebar {
+        height: calc(100dvh - 84px);
+        max-height: calc(100dvh - 84px);
+        padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    }
+}
+.blacklist-modal-backdrop {
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+}
+.blacklist-modal-card {
+    max-height: 85dvh;
+}
+.blacklist-modal-footer {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+.footer {
+    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 1024px), (pointer: coarse) {
+    .btn,
+    .select,
+    .keyword,
+    .core-input,
+    .edit-series-select,
+    .edit-series-input,
+    .btn-save-edit,
+    .btn-blacklist-manage,
+    .sidebar-clear,
+    .notice-dismiss,
+    .onboard-skip,
+    .series-group-toggle,
+    .floating-collapse-fab {
+        touch-action: manipulation;
+    }
+    .dashboard-bar,
+    .edit-series-bar,
+    .bar-bottom {
+        gap: 9px;
+    }
+    .select,
+    .edit-series-select,
+    .edit-series-input,
+    .btn-save-edit,
+    .btn-blacklist-manage,
+    .keyword,
+    .core-input {
+        min-height: 40px;
+    }
+    .btn {
+        min-height: 40px;
+    }
+    .tracked-tags .tag {
+        min-height: 36px;
+    }
+    .tracked-tags .tag button[data-remove-id] {
+        min-width: 24px;
+        min-height: 24px;
+        display: inline-grid;
+        place-items: center;
+    }
+}
+@media (hover: none), (pointer: coarse) {
+    .preview-badge {
+        display: none !important;
+    }
+    .card:hover {
+        transform: none;
+    }
+    .card:active {
+        border-color: var(--cyan);
+        background: linear-gradient(155deg, #15314d, #0f2136);
+    }
+}
+
+/* ==========================================================================
+   需求 B：手機版畫面「全面緊湊瘦身」＋ 橫向列表卡 ＋ 緊湊多列影集標籤
+   （嚴格限定 @media (max-width: 768px)，絕不影響電腦版現有佈局）
+   ========================================================================== */
+@media (max-width: 768px) {
+    /* 手機頂部導覽列瘦身：返回首頁改為純首頁圖示、語系選單縮小，盡量完整呈現工具名稱 */
+    .topbar {
+        padding: 6px 8px !important;
+        gap: 6px !important;
+        min-height: 46px !important;
+    }
+    .topbar-left {
+        gap: 6px !important;
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+    }
+    .header-brand-logo {
+        width: 26px !important;
+        height: 26px !important;
+    }
+    .btn-back-home {
+        width: 30px !important;
+        min-width: 30px !important;
+        height: 30px !important;
+        min-height: 30px !important;
+        padding: 0 !important;
+        gap: 0 !important;
+        border-radius: 50% !important;
+    }
+    .btn-back-home span {
+        display: none !important;
+    }
+    .btn-back-home i {
+        font-size: 13px !important;
+        line-height: 1 !important;
+        margin: 0 !important;
+    }
+    .topbar .brand {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+    }
+    .topbar .brand h1.brand-title {
+        font-size: clamp(12.5px, 3.55vw, 15.5px) !important;
+        line-height: 1.2 !important;
+        letter-spacing: -0.015em !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+    .topbar-actions {
+        gap: 4px !important;
+        flex-shrink: 0 !important;
+    }
+    .lang {
+        width: 58px !important;
+        min-width: 0 !important;
+        max-width: 62px !important;
+        height: 30px !important;
+        padding: 2px 4px !important;
+        font-size: 11px !important;
+        border-radius: 7px !important;
+        text-overflow: ellipsis !important;
+    }
+    .shell {
+        padding: 6px 8px calc(68px + env(safe-area-inset-bottom, 0px) + var(--kb-inset, 0px));
+    }
+    .howto {
+        padding: 6px 9px;
+        gap: 6px;
+        margin-bottom: 8px;
+        font-size: 11px;
+        border-radius: 8px;
+    }
+    .howto b {
+        width: 17px;
+        height: 17px;
+        font-size: 10px;
+    }
+    body.has-tracked-series .howto {
+        display: none;
+    }
+    .notice {
+        padding: 8px 10px;
+        margin-bottom: 8px;
+        font-size: 12.5px;
+    }
+    .workbench {
+        padding: 8px;
+        border-radius: 12px;
+        margin-bottom: 12px;
+    }
+    .tracker-layout {
+        gap: 8px;
+    }
+    .tracking-sidebar {
+        padding: 7px 9px;
+        border-radius: 10px;
+    }
+    .sidebar-heading {
+        align-items: center;
+        margin-bottom: 5px;
+    }
+    .sidebar-kicker {
+        display: none;
+    }
+    .sidebar-heading h2 {
+        font-size: 13.5px;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .count-pill {
+        min-width: 19px;
+        height: 17px;
+        font-size: 10px;
+    }
+    .sidebar-clear {
+        padding: 3px 8px;
+        min-height: 26px;
+        font-size: 11px;
+    }
+    /* 手機已追蹤影集卡片：超緊湊自動換行排列，多部影集一目瞭然，右側 × 絕不被切斷 */
+    .tracked-tags {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 0;
+        max-height: 106px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+    }
+    .tracked-tags .tag {
+        flex: 0 1 auto;
+        max-width: 100%;
+        min-width: 0;
+        min-height: 28px;
+        padding: 3px 5px 3px 8px;
+        gap: 4px;
+        border-radius: 7px;
+    }
+    .tracked-tags .tag button[data-active] {
+        border: 0;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        font-size: 11.5px;
+        font-weight: 700;
+        line-height: 1.2;
+        max-width: 145px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding: 0;
+        text-align: left;
+        flex: 0 1 auto;
+    }
+    .tracked-tags .tag button[data-remove-id] {
+        min-width: 20px;
+        min-height: 20px;
+        font-size: 14px;
+        padding: 0;
+        margin-left: 1px;
+        flex: 0 0 auto;
+    }
+    .watch-badge,
+    .latest-season-badge {
+        font-size: 9px;
+        padding: 1px 4px;
+        line-height: 1.2;
+    }
+    .tracking-empty {
+        padding: 6px 8px;
+        font-size: 11.5px;
+    }
+
+    /* 主控制列緊湊排版 */
+    .dashboard-bar {
+        gap: 6px;
+        margin-bottom: 7px;
+    }
+    .keyword {
+        flex: 1 1 100%;
+        min-width: 0;
+        min-height: 38px;
+        padding: 8px 10px;
+        font-size: 14px;
+    }
+    .btn {
+        min-height: 38px;
+        padding: 7px 11px;
+        font-size: 13px;
+        border-radius: 8px;
+    }
+    .btn.primary {
+        flex: 1 1 auto;
+        justify-content: center;
+        align-items: center;
+    }
+    .btn.secondary {
+        flex: 1 1 auto;
+        font-size: 13.5px;
+        padding: 7px 12px;
+        min-height: 38px;
+        box-shadow: 0 0 0 1px #ff9f1c55, 0 0 14px #ffb52e77;
+    }
+
+    /* 手機端「⚙️ 篩選與管理」精簡收納列 */
+    .mobile-tools-bar {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+    .mobile-tools-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 5px 11px;
+        border-radius: 8px;
+        border: 1px solid #315a7d;
+        background: #102840;
+        color: #d9eeff;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        touch-action: manipulation;
+    }
+    .workbench.mobile-tools-open .mobile-tools-toggle {
+        border-color: var(--cyan);
+        background: #15395a;
+        color: #fff;
+    }
+    .mobile-tools-chevron {
+        font-size: 11px;
+        opacity: .85;
+        transition: transform .2s ease;
+    }
+    .workbench.mobile-tools-open .mobile-tools-chevron {
+        transform: rotate(180deg);
+    }
+    .mobile-tools-summary {
+        font-size: 11px;
+        color: var(--muted);
+        text-align: right;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        min-width: 0;
+    }
+    .mobile-tools-summary b {
+        color: var(--text);
+    }
+
+    /* 預設收合編輯劇名關鍵字面板與檢視/顯示/黑名單管理列 */
+    .workbench:not(.mobile-tools-open) #editSeriesBar,
+    .workbench:not(.mobile-tools-open) .bar-bottom {
+        display: none;
+    }
+    .workbench.mobile-tools-open #editSeriesBar {
+        padding: 8px;
+        gap: 6px;
+        margin-bottom: 7px;
+        border-radius: 8px;
+    }
+    .edit-series-label {
+        font-size: 11.5px;
+        width: 100%;
+    }
+    .edit-series-select,
+    .edit-series-input {
+        min-height: 36px;
+        padding: 6px 8px;
+        font-size: 13px;
+        max-width: none;
+        width: 100%;
+    }
+    .btn-save-edit {
+        min-height: 36px;
+        padding: 6px 10px;
+        font-size: 12px;
+        width: 100%;
+    }
+    .workbench.mobile-tools-open .bar-bottom {
+        padding: 8px;
+        gap: 6px;
+        background: rgba(8, 22, 36, 0.72);
+        border: 1px solid #22425f;
+        border-radius: 8px;
+        margin-bottom: 6px;
+    }
+    .bar-bottom .select {
+        min-height: 36px;
+        padding: 5px 8px;
+        font-size: 12px;
+        flex: 1 1 120px;
+    }
+    .bar-bottom .btn-blacklist-manage {
+        min-height: 36px;
+        padding: 5px 10px;
+        font-size: 12px;
+        width: 100%;
+        justify-content: center;
+    }
+    .bar-bottom .stats {
+        width: 100%;
+        margin-left: 0;
+        gap: 8px;
+        font-size: 11px;
+        padding-top: 4px;
+        border-top: 1px solid #1d3852;
+    }
+
+    /* 解析預覽面板緊湊化 */
+    .meta-preview {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 9px;
+        margin-top: 6px;
+        margin-bottom: 6px;
+    }
+    .meta-thumb {
+        width: 86px;
+    }
+    .meta-copy strong {
+        font-size: 12.5px;
+    }
+    .core-row {
+        margin-top: 5px;
+    }
+    .core-input {
+        min-height: 36px;
+        padding: 6px 8px;
+        font-size: 13px;
+    }
+    .preview-actions {
+        width: 100%;
+        gap: 6px;
+    }
+    .preview-actions .btn {
+        flex: 1 1 0;
+        min-height: 38px;
+        font-size: 13px;
+        padding: 7px 10px;
+    }
+
+    /* 結果區與影集分組緊湊化 */
+    .tracker-main > section {
+        margin-top: 8px !important;
+    }
+    .series-group {
+        padding: 8px;
+        margin: 0 0 10px;
+        border-radius: 10px;
+    }
+    .series-group-heading {
+        margin: 0 0 7px;
+        padding: 0;
+        gap: 6px;
+        min-height: 30px;
+    }
+    .series-group-heading h4 {
+        font-size: 14px;
+        gap: 5px;
+    }
+    .series-group-heading small {
+        font-size: 11px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    /* 手機影片卡片：精簡橫向列表卡（左 112px 縮圖 ＋ 右緊湊資訊） */
+    .grid {
+        grid-template-columns: 1fr !important;
+        gap: 6px !important;
+    }
+    .card {
+        flex-direction: row;
+        align-items: stretch;
+        border-radius: 9px;
+    }
+    .card.is-new {
+        box-shadow: 0 0 0 1px #ff9b5b66, 0 4px 14px #ff744422;
+    }
+    .thumb-wrap {
+        flex: 0 0 112px;
+        width: 112px;
+        min-width: 112px;
+        height: 63px;
+        aspect-ratio: 16 / 9;
+        align-self: center;
+        margin: 6px 0 6px 6px;
+        border-radius: 6px;
+    }
+    .video-duration-badge {
+        bottom: 3px;
+        right: 3px;
+        font-size: 9.5px;
+        padding: 1px 4px;
+        border-radius: 3px;
+    }
+    .preview-badge {
+        display: none !important;
+    }
+    .new {
+        top: 4px;
+        left: 4px;
+        padding: 2px 5px;
+        font-size: 9px;
+        line-height: 1.15;
+        box-shadow: 0 0 8px #ff8d5c88;
+    }
+    .card-body {
+        padding: 6px 8px;
+        gap: 2px;
+        justify-content: space-between;
+    }
+    .card-title {
+        font-size: 12.5px;
+        line-height: 1.28;
+        min-height: 0;
+        -webkit-line-clamp: 2;
+    }
+    .meta {
+        font-size: 10.5px;
+        margin-top: 2px;
+        gap: 6px;
+        align-items: center;
+    }
+    .meta span:first-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        min-width: 0;
+    }
+    .meta span:last-child {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+    .mark-seen {
+        margin-top: 3px;
+        padding: 3px 6px;
+        font-size: 10.5px;
+        min-height: 26px;
+    }
+    .card-footer-row {
+        padding-top: 4px;
+        margin-top: 3px;
+        align-items: center;
+        gap: 4px;
+    }
+    .card-badges {
+        gap: 3px;
+    }
+    .series-label {
+        display: none;
+    }
+    .season-label {
+        font-size: 10.5px;
+        padding: 2px 5px;
+        border-radius: 4px;
+    }
+    .duplicate-count {
+        font-size: 9.5px;
+        padding: 1px 4px;
+    }
+    .exclude-video {
+        padding: 3px 6px;
+        font-size: 10px;
+        min-height: 26px;
+        flex-shrink: 0;
+    }
+    .series-group-toggle {
+        margin-top: 7px;
+        min-height: 36px;
+        font-size: 12px;
+    }
+    .floating-collapse-fab {
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        padding: 8px 15px;
+        min-height: 38px;
+        font-size: 12.5px;
+    }
+
+    .empty {
+        padding: 22px 12px;
+    }
+    .empty h3 {
+        font-size: 15px;
+    }
+    .empty p {
+        font-size: 12.5px;
+        margin: 4px 0 0;
+    }
+}
+
 </style>
 </head>
 <body>
@@ -328,6 +1172,8 @@
 <button aria-label="回到最頂端" class="scroll-top-fab" id="scrollTopFab" type="button">
 <i class="fa-solid fa-arrow-up"></i> <span>回到最頂端</span>
 </button>
+<!-- 動態浮動收合快速鍵 FAB：展開任一影集時顯示該影集名稱並可隨時一鍵收合 -->
+<button aria-label="收合目前影集" class="floating-collapse-fab" id="floatingCollapseFab" type="button"></button>
 
 <div aria-label="操作步驟" class="howto">
 <span><b>1</b><strong data-i18n="how1">貼上任一集網址</strong></span><i>→</i>
@@ -347,7 +1193,6 @@
 <div><span class="sidebar-kicker">WATCHLIST</span><h2>📺 <span data-i18n="trackedList">已追蹤影集</span> <span class="count-pill" id="sidebarSeriesCount">0</span></h2></div>
 <button class="sidebar-clear" data-i18n="clearShort" id="sidebarClear" type="button">清空</button>
 </div>
-<input autocomplete="off" class="track-search" data-i18n-placeholder="trackSearchPlaceholder" id="trackSearch" placeholder="搜尋追蹤清單…" type="search">
 <div aria-live="polite" class="tracked-tags" id="trackedTags"></div>
 <p class="tracking-empty" data-i18n="trackingEmpty" id="trackingEmpty">尚未加入追蹤影集。</p>
 </aside>
@@ -357,6 +1202,15 @@
 <input autocomplete="off" class="keyword" data-i18n-placeholder="placeholder" id="sourceInput" placeholder="貼上 YouTube 網址或輸入劇名關鍵字…" type="text">
 <button class="btn primary" data-i18n="parse" id="parse" disabled style="display:none;">🔍 解析並加入追蹤</button>
 <button class="btn secondary" id="scan"><span id="scanIcon">🚀</span> <span data-i18n="scan">一鍵巡檢全部續集</span></button>
+</div>
+
+<!-- 手機端精簡收納按鈕列（僅 max-width: 768px 顯示，電腦版完全隱藏） -->
+<div class="mobile-tools-bar" id="mobileToolsBar">
+<button type="button" class="mobile-tools-toggle" id="mobileToolsToggle" aria-expanded="false" aria-controls="editSeriesBar">
+<span id="mobileToolsToggleLabel">⚙️ 篩選與管理</span>
+<span class="mobile-tools-chevron" aria-hidden="true">▾</span>
+</button>
+<span class="mobile-tools-summary" id="mobileToolsSummary"></span>
 </div>
 
 <!-- 編輯劇名關鍵字管理面板 -->
@@ -439,6 +1293,15 @@
             <button type="button" class="btn secondary" id="btnCloseBlacklistModalBottom" style="padding:6px 14px;font-size:12px;">關閉視窗</button>
         </div>
     </div>
+</div>
+
+<!-- 新手專屬步驟氣泡引導（僅首次無追蹤時出現，完成或略過後永久不再顯示） -->
+<div class="onboard-bubble" id="onboardBubble" role="status" aria-live="polite" hidden>
+    <div class="onboard-bubble-head">
+        <span class="onboard-step-pill" id="onboardStepPill">1 / 4</span>
+        <button type="button" class="onboard-skip" id="onboardSkipBtn">✕ 略過</button>
+    </div>
+    <div class="onboard-bubble-text" id="onboardBubbleText"></div>
 </div>
 
 <!-- 推薦深度專欄文章卡片 -->
@@ -572,13 +1435,1601 @@
 <script>
 (()=>{'use strict';
 const SERIES_KEY='tracked_series',SEEN_KEY='seen_video_ids',CATALOG_KEY='series_catalog',EXCLUDED_KEY='excluded_video_ids',META_KEY='tracked_series_meta',UNACK_KEY='unacknowledged_new_ids',BLACKLIST_KEY='series_blacklist';
+const ONBOARDING_KEY='tracker_onboarding_done';
 
 let series=[],seen=new Set(),catalog=[],active='all',newResults=[],historyResults=[],results=[],unacknowledgedNewIds=new Set(),pending=null,scanRun=0,lastScan=null,blacklist=[];
 let previewTimers=new Map();
 let excluded=new Set();
+let onboardingEmptyDismissed=false, onboardingStep4Pending=false, onboardingCurrentTarget=null;
+let expandedGroups=new Set();
+const LANG_KEY='tracker_ui_lang';
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isMobileViewport=()=>window.matchMedia('(max-width: 768px)').matches;
+const isTouchOrTabletViewport=()=>window.matchMedia('(max-width: 1024px), (pointer: coarse)').matches;
+function getGridColumnCount(){
+    if(isMobileViewport()) return 1;
+    const w = window.innerWidth || document.documentElement.clientWidth || 1200;
+    if(w <= 950) return 2;
+    if(w <= 1100) return 3;
+    return 4;
+}
+let lastGridCols = getGridColumnCount();
+
+// 完整 7 國語系道地翻譯字典（保留繁中原文，其餘 6 語系採用各國追劇／影音工具通用自然說法）
+const I18N = {
+    'zh-TW': {
+        pageTitle: 'YouTube 續集與新季追蹤器｜免註冊找第二季、短劇續集、動漫新季與解說更新',
+        sidebarKicker: 'WATCHLIST',
+        footerNavAria: '網站資訊與法律文件',
+        backHome: '返回首頁',
+        brandTitle: 'YouTube 續集與新季追蹤器',
+        scrollTop: '回到最頂端',
+        how1: '貼上任一集網址',
+        how2: '解析並加入追蹤',
+        how3: '巡檢並鎖定 NEW 續集',
+        trackedList: '已追蹤影集',
+        clearShort: '清空',
+        trackingEmpty: '尚未加入追蹤影集。',
+        placeholder: '貼上 YouTube 網址或輸入劇名關鍵字…',
+        parse: '🔍 解析並加入追蹤',
+        scan: '一鍵巡檢全部續集',
+        mobileTools: '⚙️ 篩選與管理',
+        editLabel: '編輯劇名關鍵字：',
+        editSelectPlaceholder: '-- 選擇已追蹤影集 --',
+        editInputWaitPlaceholder: '請先選取影集...',
+        editInputPlaceholder: '修改此影集的劇名關鍵字...',
+        saveAndRescan: '儲存並重巡檢',
+        channelPrefix: '頻道:',
+        coreLabel: '劇名關鍵字',
+        manualCorePrompt: '無法辨別影片名稱，請自行輸入',
+        confirmAdd: '加入追蹤',
+        cancel: '取消',
+        view: '檢視：',
+        all: '全部綜合',
+        newOnly: '只看新續集',
+        collapseLabel: '顯示：',
+        showAll: '全部影片',
+        collapseSeason: '同季合併（每季一支）',
+        blacklistBtn: '黑名單管理',
+        tracked: '已追蹤',
+        lastScan: '上次巡檢',
+        newCount: '本次新續集',
+        emptyTitle: '還沒有續集結果',
+        emptyText: '先貼上一支 YouTube 影片，工具會解析劇名並搜尋第二季、續集與下一部。',
+        blacklistTip: '💡 提示：刪除黑名單後，該影片下次巡檢時即可正常搜尋找回。',
+        closeWindow: '關閉視窗',
+        closeAria: '關閉',
+        blacklistEmptyTitle: '目前沒有任何黑名單影片',
+        blacklistEmptyDesc: '若您在卡片點擊「× 刪除此片」，該影片將會出現在此處，並專屬於該劇名關鍵字。',
+        blacklistGroupTitle: (core, n) => `劇名關鍵字：【${core}】`,
+        videoCountShort: n => `${n} 部`,
+        addedSuffix: rel => `${rel}加入`,
+        removeBlacklistBtn: '刪除黑名單',
+        unspecifiedTitle: '未指定劇名',
+        unknownTitle: '未知標題',
+        unknownChannel: '未知頻道',
+        sourceVideoLabel: '追蹤來源影片',
+        cardNewBadge: '🔥 NEW 續集',
+        cardPreviewBadge: '▶ 停留預覽',
+        cardMarkSeen: '✓ 標記為已看過',
+        cardExclude: '× 刪除此片',
+        epBadge: n => `第 ${n} 集`,
+        seasonBadge: n => `第 ${n} 季`,
+        sequelGeneric: '續集',
+        latestSeasonBadge: n => `最新 S${n}`,
+        removeTrackTitle: '刪除追蹤',
+        groupZeroVideos: '0 部影片',
+        groupVideoTotal: n => `共 ${n} 部影片`,
+        emptyGroupText: '📺 此影集目前尚未檢索到續集資料。',
+        rescanSeriesBtn: '🚀 立即巡檢此系列',
+        expandMore: n => `展開其餘 ${n} 部影片 ▾`,
+        collapseNamed: name => `收合「${name}」▴`,
+        summary: (s, n) => `追蹤 ${s} 部${n > 0 ? ` · 🔥 ${n} 新` : ''}`,
+        skip: '✕ 略過',
+        onboardStep1: '① 貼上任一集 YouTube 網址，或直接輸入影集劇名',
+        onboardStep2: '② 點擊「解析並加入追蹤」，自動擷取影片資訊',
+        onboardStep3Core: '③ 請先輸入或微調這部影集的「劇名關鍵字」',
+        onboardStep3Confirm: '③ 確認劇名無誤後，點擊「加入追蹤」開始追劇',
+        onboardStep4: '④ 以後隨時按這裡，一鍵巡檢最新續集！',
+        relJustNow: '剛剛',
+        relMin: m => `${m} 分鐘前`,
+        relHour: h => `${h} 小時前`,
+        relDay: d => `${d} 天前`,
+        relWeek: w => `${w} 週前`,
+        noticeFetching: '正在取得影片資訊…',
+        noticeFetchFailed: '無法取得影片資訊，請檢查網址',
+        noticeNeedCore: '請填入劇名關鍵字',
+        noticeAlreadyTracked: core => `已在追蹤清單中：${core}`,
+        noticeAdded: core => `已成功加入追蹤：${core}`,
+        noticeNoTracked: '尚未加入追蹤影集',
+        noticeScanning: (done, total) => `正在巡檢影集 (${done}/${total})…`,
+        noticeStage1: core => `第一階段：純核心片名檢索 (${core})`,
+        noticeStage2: desc => `第二階段：定向補齊探針（${desc}）…`,
+        noticeScanDone: '已完成全網巡檢，目前皆為最新進度。',
+        noticeNodeBusy: '搜尋節點繁忙，請稍後重試',
+        noticeMarkedSeen: '已標記為看過',
+        noticeRemovedSeries: '已移除追蹤影集',
+        noticeClearedAll: '已清空所有追蹤清單',
+        noticeAlertsCleared: '新片提示已全部關閉。',
+        noticeUpdatedRescan: core => `已更新「${core}」，正在立即為您重新巡檢…`,
+        noticeBlacklistAdded: core => `已加入「${core}」劇名關鍵字 - 黑名單`,
+        noticeBlacklistRemoved: core => `已自「${core}」黑名單中移除，下次巡檢將可正常檢索。`,
+        alertBlacklistRemoved: (title, core) => `已將「${title}」從「${core}」劇名關鍵字黑名單中移除！下次巡檢可正常搜尋到。`,
+        alertSelectSeriesFirst: '請先在下拉選單中選取要編輯的影集！',
+        alertKeywordEmpty: '劇名關鍵字不能為空！',
+        confirmClearAll: '確定要清空所有追蹤清單嗎？',
+        newAlertSummary: entries => `🔥 巡檢發現全新續集：${entries.map(e => `「${e.coreKeyword}」(${e.count} 部新續集)`).join('、')}！`,
+        dismissSeriesAlert: core => `✕ 關閉「${core}」新片提示`,
+        dismissAllAlerts: '✕ 全部關閉',
+        seoTitle: '不再漏看分散在不同頻道的下一季',
+        seoText: '短劇、動漫、小說解說與 AI 連載影片的更新，常常分散在不同頻道，發布時間也不固定；平台推薦不一定會把真正的下一集或新一季推到首頁。當你記得角色卻忘了劇名，或只看到「完結篇」才發現第二季早已上線，反覆手動搜尋會讓追劇變成負擔。本工具把貼網址後的資訊整理成一個清楚的追蹤流程：先透過 YouTube oEmbed 免 Key 取得真實標題與頻道，再用 Regex 清洗 4K、字幕、標籤與集數雜訊，萃取劇名關鍵字；接著組合第二季、續集、下一部與 Season 2 等搜尋意圖，以明確季數、續作詞、系列重合度與最新發布時間加權排序。每次巡檢都會將結果的 Video ID 寫入瀏覽器 LocalStorage 快照，只保留尚未出現過的影片作為差量更新，讓你一眼鎖定真正值得點開的 🔥 最新續集上線。全程不需註冊或 API Key，追蹤資料只留在目前瀏覽器。',
+        steps: '3 步驟操作指南',
+        step1: '貼上任一集 YouTube 網址，確認自動解析的劇名與頻道。',
+        step2: '按下「一鍵巡檢全部續集」，搜尋跨季與續作。',
+        step3: '鎖定 🔥 最新續集上線 (NEW)，點擊卡片直接觀看。',
+        faq: '實用 FAQ',
+        q1: '這個追蹤工具主要能幫我做什麼？',
+        a1: '專門幫您追蹤 YouTube 上的短劇、AI 系列長片、動畫或解說續集。只需貼上任何一集的網址，系統便會自動鎖定劇名並搜尋後續新季數，如第 2 季、第 3 季與完結篇，不用再手動反覆搜尋。',
+        q2: '點擊「一鍵巡檢」時，為什麼不會一直重複看到舊影片？',
+        a2: '本工具具備本機差量記憶機制。瀏覽器會自動記錄已搜尋過的影片 ID，每次巡檢時自動過濾掉舊片，只將真正新發現的續作標上 🔥 最新續集徽章呈現在您眼前。',
+        q3: '關閉網頁後我追蹤的影片清單會消失嗎？需要註冊登入嗎？',
+        a3: '完全不需要註冊或填寫任何金鑰。所有追蹤清單與看過紀錄皆自動保存在您當前瀏覽器的 LocalStorage，下次打開網頁即可恢復並直接巡檢；換裝置則不會同步。',
+        footer: 'YouTube 續集與新季追蹤器：用本機差量比對，讓你更快掌握連載更新。',
+        footerAbout: '關於我們',
+        footerContact: '聯絡我們',
+        footerPrivacy: '隱私權政策',
+        footerTerms: '服務條款',
+        footerDisclaimer: '免責聲明'
+    },
+    'en': {
+        pageTitle: 'YouTube Sequel & Season Tracker | Find Season 2, Short Drama Sequels & Anime Updates',
+        sidebarKicker: 'WATCHLIST',
+        footerNavAria: 'Site information and legal',
+        backHome: 'Home',
+        brandTitle: 'YouTube Sequel Tracker',
+        scrollTop: 'Back to top',
+        how1: 'Paste an episode URL',
+        how2: 'Parse & follow',
+        how3: 'Scan & catch NEW sequels',
+        trackedList: 'Watchlist',
+        clearShort: 'Clear',
+        trackingEmpty: 'Your watchlist is empty.',
+        placeholder: 'Paste a YouTube link or enter a series title…',
+        parse: '🔍 Parse & Follow',
+        scan: 'Scan All for Sequels',
+        mobileTools: '⚙️ Filters & Tools',
+        editLabel: 'Edit Title Keyword:',
+        editSelectPlaceholder: '-- Select a tracked series --',
+        editInputWaitPlaceholder: 'Select a series first…',
+        editInputPlaceholder: 'Update the series title keyword…',
+        saveAndRescan: 'Save & Rescan',
+        channelPrefix: 'Channel:',
+        coreLabel: 'Series Title',
+        manualCorePrompt: 'Could not detect the title — please enter it manually',
+        confirmAdd: 'Add to Watchlist',
+        cancel: 'Cancel',
+        view: 'View:',
+        all: 'All Videos',
+        newOnly: 'New Sequels Only',
+        collapseLabel: 'Group:',
+        showAll: 'Show All Uploads',
+        collapseSeason: 'Merge by Season (1 per season)',
+        blacklistBtn: 'Blocklist',
+        tracked: 'Following',
+        lastScan: 'Last Scan',
+        newCount: 'New Sequels',
+        emptyTitle: 'No sequels found yet',
+        emptyText: 'Paste any YouTube episode link to detect the series title and track upcoming seasons or sequels.',
+        blacklistTip: '💡 Tip: Removing a video from the blocklist allows it to appear again in future scans.',
+        closeWindow: 'Close',
+        closeAria: 'Close',
+        blacklistEmptyTitle: 'No blocked videos',
+        blacklistEmptyDesc: 'Videos you remove with "× Hide" will show up here for that specific series.',
+        blacklistGroupTitle: (core) => `Series: [${core}]`,
+        videoCountShort: n => `${n} ${n === 1 ? 'video' : 'videos'}`,
+        addedSuffix: rel => `Blocked ${rel}`,
+        removeBlacklistBtn: 'Unblock',
+        unspecifiedTitle: 'Untitled Series',
+        unknownTitle: 'Untitled video',
+        unknownChannel: 'Unknown channel',
+        sourceVideoLabel: 'Source episode',
+        cardNewBadge: '🔥 NEW Sequel',
+        cardPreviewBadge: '▶ Hover to preview',
+        cardMarkSeen: '✓ Mark as watched',
+        cardExclude: '× Hide',
+        epBadge: n => `Ep. ${n}`,
+        seasonBadge: n => `Season ${n}`,
+        sequelGeneric: 'Sequel',
+        latestSeasonBadge: n => `Latest S${n}`,
+        removeTrackTitle: 'Unfollow series',
+        groupZeroVideos: '0 videos',
+        groupVideoTotal: n => `${n} ${n === 1 ? 'video' : 'videos'}`,
+        emptyGroupText: '📺 No sequels found for this series yet.',
+        rescanSeriesBtn: '🚀 Scan This Series Now',
+        expandMore: n => `Show ${n} more ${n === 1 ? 'video' : 'videos'} ▾`,
+        collapseNamed: name => `Collapse "${name}" ▴`,
+        summary: (s, n) => `${s} following${n > 0 ? ` · 🔥 ${n} new` : ''}`,
+        skip: '✕ Skip',
+        onboardStep1: '① Paste any YouTube episode link, or type a series title',
+        onboardStep2: '② Click "Parse & Follow" to fetch video details',
+        onboardStep3Core: '③ Enter or refine the core series title first',
+        onboardStep3Confirm: '③ Looks right? Click "Add to Watchlist" to start tracking',
+        onboardStep4: '④ Click here anytime to check all followed series for new sequels!',
+        relJustNow: 'Just now',
+        relMin: m => `${m}m ago`,
+        relHour: h => `${h}h ago`,
+        relDay: d => `${d}d ago`,
+        relWeek: w => `${w}w ago`,
+        noticeFetching: 'Fetching video details…',
+        noticeFetchFailed: 'Could not load video info. Please check the URL.',
+        noticeNeedCore: 'Please enter a series title keyword.',
+        noticeAlreadyTracked: core => `Already in your watchlist: ${core}`,
+        noticeAdded: core => `Added to watchlist: ${core}`,
+        noticeNoTracked: 'No series in your watchlist yet.',
+        noticeScanning: (done, total) => `Scanning series (${done}/${total})…`,
+        noticeStage1: core => `Stage 1: Searching core title (${core})`,
+        noticeStage2: desc => `Stage 2: Checking next seasons & episodes (${desc})…`,
+        noticeScanDone: 'Scan complete — you are all caught up.',
+        noticeNodeBusy: 'Search servers are busy. Please try again in a moment.',
+        noticeMarkedSeen: 'Marked as watched',
+        noticeRemovedSeries: 'Removed from watchlist',
+        noticeClearedAll: 'Watchlist cleared',
+        noticeAlertsCleared: 'All new-release alerts dismissed.',
+        noticeUpdatedRescan: core => `Updated "${core}" — rescanning now…`,
+        noticeBlacklistAdded: core => `Hidden from "${core}" blocklist`,
+        noticeBlacklistRemoved: core => `Removed from "${core}" blocklist — it can appear in future scans.`,
+        alertBlacklistRemoved: (title, core) => `Removed "${title}" from the "${core}" blocklist. It will appear normally on the next scan.`,
+        alertSelectSeriesFirst: 'Please select a series from the dropdown first.',
+        alertKeywordEmpty: 'The series title keyword cannot be empty.',
+        confirmClearAll: 'Clear your entire watchlist?',
+        newAlertSummary: entries => `🔥 New sequels found: ${entries.map(e => `"${e.coreKeyword}" (${e.count} new)`).join(', ')}!`,
+        dismissSeriesAlert: core => `✕ Dismiss "${core}"`,
+        dismissAllAlerts: '✕ Dismiss All',
+        seoTitle: 'Never Miss the Next Season Across Different Channels',
+        seoText: 'Short dramas, anime, story recaps, and AI web series often upload new episodes across multiple channels on unpredictable schedules. YouTube recommendations do not always surface the real next episode or Season 2. This tracker streamlines everything: it fetches clean metadata via YouTube oEmbed without an API key, strips tags like 4K, subtitles, and episode noise to extract the core title, and scans across channels for new seasons, episodes, and sequels. Local diff snapshots stored in your browser highlight only brand-new releases—no sign-up or API key required.',
+        steps: 'How It Works in 3 Steps',
+        step1: 'Paste any YouTube episode URL and confirm the detected title and channel.',
+        step2: 'Click "Scan All for Sequels" to search across channels for new seasons and episodes.',
+        step3: 'Spot 🔥 NEW releases at a glance and click any card to watch on YouTube.',
+        faq: 'Frequently Asked Questions',
+        q1: 'What does this tracker help me do?',
+        a1: 'It tracks short dramas, AI series, anime, and recap videos on YouTube. Paste any episode URL to lock onto the series title and automatically check for Season 2, Season 3, new episodes, or finales without manual searching.',
+        q2: 'Why don’t old videos keep reappearing when I scan?',
+        a2: 'Built-in local diff memory saves previously seen video IDs in your browser, filtering out older uploads and highlighting only genuinely new sequels with a 🔥 NEW badge.',
+        q3: 'Will my watchlist disappear if I close the tab? Do I need an account?',
+        a3: 'No account or API key is needed. Your watchlist and watch history stay saved in your browser’s localStorage and restore automatically on this device.',
+        footer: 'YouTube Sequel & Season Tracker: Fast local-diff tracking for ongoing series.',
+        footerAbout: 'About',
+        footerContact: 'Contact',
+        footerPrivacy: 'Privacy Policy',
+        footerTerms: 'Terms of Service',
+        footerDisclaimer: 'Disclaimer'
+    },
+    'ja': {
+        pageTitle: 'YouTube 続編・新シーズン追跡｜登録不要でアニメ2期・ショートドラマ続編をチェック',
+        sidebarKicker: 'マイリスト',
+        footerNavAria: 'サイト情報と法的表記',
+        backHome: 'ホーム',
+        brandTitle: 'YouTube 続編・新シーズン追跡',
+        scrollTop: 'トップへ戻る',
+        how1: '動画URLを貼付',
+        how2: '解析して登録',
+        how3: '新着続編をキャッチ',
+        trackedList: 'ウォッチリスト',
+        clearShort: '全削除',
+        trackingEmpty: '登録中の作品はまだありません。',
+        placeholder: 'YouTubeのURLまたは作品名を入力…',
+        parse: '🔍 解析して登録',
+        scan: '新着続編を一括チェック',
+        mobileTools: '⚙️ フィルター・管理',
+        editLabel: '作品キーワード編集：',
+        editSelectPlaceholder: '-- 登録中の作品を選択 --',
+        editInputWaitPlaceholder: '先に作品を選択…',
+        editInputPlaceholder: '作品キーワードを変更…',
+        saveAndRescan: '保存して再チェック',
+        channelPrefix: 'チャンネル:',
+        coreLabel: '作品キーワード',
+        manualCorePrompt: '作品名を自動判別できません。手動で入力してください',
+        confirmAdd: '追跡リストに追加',
+        cancel: 'キャンセル',
+        view: '表示：',
+        all: 'すべて表示',
+        newOnly: '新着続編のみ',
+        collapseLabel: 'まとめ：',
+        showAll: 'すべての動画',
+        collapseSeason: 'シーズンごとにまとめる',
+        blacklistBtn: '非表示リスト',
+        tracked: '登録中',
+        lastScan: '前回チェック',
+        newCount: '新着続編',
+        emptyTitle: '続編はまだ見つかっていません',
+        emptyText: 'YouTube動画のURLを貼ると作品名を自動抽出し、第2期・続編・最新話を探します。',
+        blacklistTip: '💡 ヒント：非表示を解除すると、次回のチェックから再び表示されるようになります。',
+        closeWindow: '閉じる',
+        closeAria: '閉じる',
+        blacklistEmptyTitle: '非表示の動画はありません',
+        blacklistEmptyDesc: 'カード右下の「× 非表示」を押した動画は、作品ごとにここへ保存されます。',
+        blacklistGroupTitle: (core) => `作品：【${core}】`,
+        videoCountShort: n => `${n} 本`,
+        addedSuffix: rel => `${rel}に追加`,
+        removeBlacklistBtn: '解除する',
+        unspecifiedTitle: '未設定の作品',
+        unknownTitle: 'タイトル不明',
+        unknownChannel: 'チャンネル不明',
+        sourceVideoLabel: '登録元の動画',
+        cardNewBadge: '🔥 新着続編',
+        cardPreviewBadge: '▶ ホバーでプレビュー',
+        cardMarkSeen: '✓ 視聴済みにする',
+        cardExclude: '× 非表示',
+        epBadge: n => `第${n}話`,
+        seasonBadge: n => `第${n}期`,
+        sequelGeneric: '続編',
+        latestSeasonBadge: n => `最新 S${n}`,
+        removeTrackTitle: '追跡を解除',
+        groupZeroVideos: '0 本',
+        groupVideoTotal: n => `全 ${n} 本`,
+        emptyGroupText: '📺 この作品の続編データはまだ取得されていません。',
+        rescanSeriesBtn: '🚀 今すぐこの作品をチェック',
+        expandMore: n => `残り ${n} 本を表示 ▾`,
+        collapseNamed: name => `「${name}」を閉じる ▴`,
+        summary: (s, n) => `登録 ${s} 件${n > 0 ? ` · 🔥 新着 ${n}` : ''}`,
+        skip: '✕ スキップ',
+        onboardStep1: '① YouTube動画のURLを貼るか、作品名を入力してください',
+        onboardStep2: '② 「解析して登録」を押して動画情報を読み込みます',
+        onboardStep3Core: '③ まず作品の「作品キーワード」を入力・調整してください',
+        onboardStep3Confirm: '③ 作品名を確認したら「追跡リストに追加」を押してください',
+        onboardStep4: '④ 次回からはここを押すだけで、新着続編を一括チェックできます！',
+        relJustNow: 'たった今',
+        relMin: m => `${m}分前`,
+        relHour: h => `${h}時間前`,
+        relDay: d => `${d}日前`,
+        relWeek: w => `${w}週間前`,
+        noticeFetching: '動画情報を取得中…',
+        noticeFetchFailed: '動画情報を取得できませんでした。URLをご確認ください。',
+        noticeNeedCore: '作品キーワードを入力してください。',
+        noticeAlreadyTracked: core => `すでに登録済みです：${core}`,
+        noticeAdded: core => `ウォッチリストに追加しました：${core}`,
+        noticeNoTracked: '登録中の作品がありません。',
+        noticeScanning: (done, total) => `続編をチェック中 (${done}/${total})…`,
+        noticeStage1: core => `第1段階：作品名で検索中 (${core})`,
+        noticeStage2: desc => `第2段階：新シーズン・最新話を補完検索中（${desc}）…`,
+        noticeScanDone: 'チェック完了！すべて最新状態です。',
+        noticeNodeBusy: '検索サーバーが混雑しています。しばらくしてからお試しください。',
+        noticeMarkedSeen: '視聴済みにしました',
+        noticeRemovedSeries: 'ウォッチリストから削除しました',
+        noticeClearedAll: 'ウォッチリストをすべて削除しました',
+        noticeAlertsCleared: '新着通知をすべて閉じました。',
+        noticeUpdatedRescan: core => `「${core}」を更新しました。再チェックを開始します…`,
+        noticeBlacklistAdded: core => `「${core}」の非表示リストに追加しました`,
+        noticeBlacklistRemoved: core => `「${core}」の非表示リストから解除しました。次回チェックで再表示されます。`,
+        alertBlacklistRemoved: (title, core) => `「${title}」を「${core}」の非表示リストから解除しました。次回のチェックから通常通り検索されます。`,
+        alertSelectSeriesFirst: '先にプルダウンから編集する作品を選んでください。',
+        alertKeywordEmpty: '作品キーワードを空にはできません。',
+        confirmClearAll: 'ウォッチリストをすべて削除してもよろしいですか？',
+        newAlertSummary: entries => `🔥 新着続編が見つかりました：${entries.map(e => `「${e.coreKeyword}」(${e.count}件)`).join('、')}！`,
+        dismissSeriesAlert: core => `✕ 「${core}」の通知を閉じる`,
+        dismissAllAlerts: '✕ すべて閉じる',
+        seoTitle: '別チャンネルの続編や第2期も見逃さない',
+        seoText: 'ショートドラマ、アニメ、解説シリーズ、AI連載動画は複数のチャンネルに分散して不定期に投稿されることが多く、YouTubeのおすすめだけでは最新話や第2期を見落としがちです。本ツールはAPIキー不要で動画タイトルからノイズを取り除き、作品名キーワードを自動抽出してチャンネル横断で続編・新シーズンを検索。ブラウザ内の差分記憶により、本当に新しく公開された続編だけを 🔥 新着バッジでお知らせします。',
+        steps: 'かんたん3ステップ',
+        step1: 'YouTube動画のURLを貼り付け、自動抽出された作品名を確認します。',
+        step2: '「新着続編を一括チェック」を押して、続編や次シーズンを横断検索します。',
+        step3: '🔥 新着続編を見つけて、カードをクリックすればすぐ視聴できます。',
+        faq: 'よくある質問（FAQ）',
+        q1: 'このツールで何ができますか？',
+        a1: 'YouTube上のショートドラマ、AI長編シリーズ、アニメ、解説動画の続編をまとめて追跡できます。1本分のURLを貼るだけで作品名を認識し、第2期・第3期・最終回などを自動検索します。',
+        q2: 'チェックするたびに古い動画が何度も表示されないのはなぜですか？',
+        a2: 'ブラウザのローカル差分機能により一度確認した動画IDを記憶しているため、古い動画は自動で除外され、新しく見つかった続編だけが新着として表示されます。',
+        q3: 'ページを閉じてもリストは消えませんか？登録は必要ですか？',
+        a3: '会員登録やAPIキーは一切不要です。リストと視聴済み履歴はお使いのブラウザに自動保存され、次回開いたときにそのまま復元されます（別端末への同期はされません）。',
+        footer: 'YouTube 続編・新シーズン追跡：ローカル差分チェックで連載の更新をすばやくキャッチ。',
+        footerAbout: '運営者情報',
+        footerContact: 'お問い合わせ',
+        footerPrivacy: 'プライバシーポリシー',
+        footerTerms: '利用規約',
+        footerDisclaimer: '免責事項'
+    },
+    'ko': {
+        pageTitle: 'YouTube 후속편·새 시즌 추적기 | 로그인 없이 드라마 속편·애니 2기·결말 업데이트 찾기',
+        sidebarKicker: '내 목록',
+        footerNavAria: '사이트 정보 및 법적 고지',
+        backHome: '홈으로',
+        brandTitle: 'YouTube 후속편·새 시즌 추적기',
+        scrollTop: '맨 위로',
+        how1: '영상 링크 붙여넣기',
+        how2: '분석 후 등록',
+        how3: '새 후속편 한눈에 확인',
+        trackedList: '추적 목록',
+        clearShort: '전체 삭제',
+        trackingEmpty: '추적 중인 작품이 아직 없습니다.',
+        placeholder: 'YouTube 링크를 붙여넣거나 작품명을 입력하세요…',
+        parse: '🔍 분석 후 등록',
+        scan: '후속편 일괄 확인',
+        mobileTools: '⚙️ 필터 및 관리',
+        editLabel: '작품 키워드 수정:',
+        editSelectPlaceholder: '-- 추적 중인 작품 선택 --',
+        editInputWaitPlaceholder: '먼저 작품을 선택하세요…',
+        editInputPlaceholder: '작품 핵심 키워드 수정…',
+        saveAndRescan: '저장 후 재검색',
+        channelPrefix: '채널:',
+        coreLabel: '작품 키워드',
+        manualCorePrompt: '작품명을 자동 인식하지 못했습니다. 직접 입력해 주세요',
+        confirmAdd: '추적 추가',
+        cancel: '취소',
+        view: '보기:',
+        all: '전체 보기',
+        newOnly: '새 후속편만',
+        collapseLabel: '표시:',
+        showAll: '모든 영상',
+        collapseSeason: '시즌별 묶기 (시즌당 1개)',
+        blacklistBtn: '차단 목록',
+        tracked: '추적 중',
+        lastScan: '최근 확인',
+        newCount: '새 후속편',
+        emptyTitle: '아직 검색된 후속편이 없습니다',
+        emptyText: 'YouTube 영상 링크를 붙여넣으면 작품명을 추출해 다음 시즌과 새 회차를 자동으로 찾아드립니다.',
+        blacklistTip: '💡 팁: 차단 목록에서 삭제하면 다음 검색부터 해당 영상이 다시 표시됩니다.',
+        closeWindow: '닫기',
+        closeAria: '닫기',
+        blacklistEmptyTitle: '차단된 영상이 없습니다',
+        blacklistEmptyDesc: '카드에서 "× 숨기기"를 누른 영상은 해당 작품 전용 차단 목록에 보관됩니다.',
+        blacklistGroupTitle: (core) => `작품 키워드: [${core}]`,
+        videoCountShort: n => `${n}개`,
+        addedSuffix: rel => `${rel} 차단됨`,
+        removeBlacklistBtn: '차단 해제',
+        unspecifiedTitle: '미지정 작품',
+        unknownTitle: '제목 없음',
+        unknownChannel: '알 수 없는 채널',
+        sourceVideoLabel: '등록한 원본 영상',
+        cardNewBadge: '🔥 NEW 후속편',
+        cardPreviewBadge: '▶ 올려서 미리보기',
+        cardMarkSeen: '✓ 시청 완료로 표시',
+        cardExclude: '× 숨기기',
+        epBadge: n => `${n}화`,
+        seasonBadge: n => `시즌 ${n}`,
+        sequelGeneric: '후속편',
+        latestSeasonBadge: n => `최신 S${n}`,
+        removeTrackTitle: '추적 해제',
+        groupZeroVideos: '영상 0개',
+        groupVideoTotal: n => `총 ${n}개 영상`,
+        emptyGroupText: '📺 이 작품의 후속편을 아직 찾지 못했습니다.',
+        rescanSeriesBtn: '🚀 이 작품 지금 확인하기',
+        expandMore: n => `나머지 ${n}개 영상 펼치기 ▾`,
+        collapseNamed: name => `"${name}" 접기 ▴`,
+        summary: (s, n) => `추적 ${s}개${n > 0 ? ` · 🔥 신작 ${n}` : ''}`,
+        skip: '✕ 건너뛰기',
+        onboardStep1: '① YouTube 영상 링크를 붙여넣거나 작품명을 입력하세요',
+        onboardStep2: '② "분석 후 등록"을 눌러 영상 정보를 불러오세요',
+        onboardStep3Core: '③ 먼저 작품의 "작품 키워드"를 입력하거나 다듬어 주세요',
+        onboardStep3Confirm: '③ 제목이 맞다면 "추적 추가"를 눌러 추적을 시작하세요',
+        onboardStep4: '④ 앞으로 언제든 여기를 눌러 새 후속편을 한 번에 확인하세요!',
+        relJustNow: '방금 전',
+        relMin: m => `${m}분 전`,
+        relHour: h => `${h}시간 전`,
+        relDay: d => `${d}일 전`,
+        relWeek: w => `${w}주 전`,
+        noticeFetching: '영상 정보를 불러오는 중…',
+        noticeFetchFailed: '영상 정보를 가져올 수 없습니다. 링크를 확인해 주세요.',
+        noticeNeedCore: '작품 키워드를 입력해 주세요.',
+        noticeAlreadyTracked: core => `이미 추적 목록에 있습니다: ${core}`,
+        noticeAdded: core => `추적 목록에 추가했습니다: ${core}`,
+        noticeNoTracked: '추적 중인 작품이 없습니다.',
+        noticeScanning: (done, total) => `후속편 확인 중 (${done}/${total})…`,
+        noticeStage1: core => `1단계: 핵심 작품명 검색 중 (${core})`,
+        noticeStage2: desc => `2단계: 다음 시즌·회차 정밀 탐색 중 (${desc})…`,
+        noticeScanDone: '전체 확인 완료! 모두 최신 상태입니다.',
+        noticeNodeBusy: '검색 서버가 혼잡합니다. 잠시 후 다시 시도해 주세요.',
+        noticeMarkedSeen: '시청 완료로 표시했습니다',
+        noticeRemovedSeries: '추적 목록에서 제거했습니다',
+        noticeClearedAll: '추적 목록을 모두 비웠습니다',
+        noticeAlertsCleared: '새 영상 알림을 모두 닫았습니다.',
+        noticeUpdatedRescan: core => `"${core}"(으)로 수정했습니다. 다시 확인하는 중…`,
+        noticeBlacklistAdded: core => `"${core}" 차단 목록에 추가되었습니다`,
+        noticeBlacklistRemoved: core => `"${core}" 차단 목록에서 해제되었습니다. 다음 검색부터 다시 표시됩니다.`,
+        alertBlacklistRemoved: (title, core) => `"${title}" 영상을 "${core}" 차단 목록에서 해제했습니다. 다음 확인부터 정상적으로 검색됩니다.`,
+        alertSelectSeriesFirst: '먼저 드롭다운에서 수정할 작품을 선택해 주세요.',
+        alertKeywordEmpty: '작품 키워드는 비워 둘 수 없습니다.',
+        confirmClearAll: '추적 목록을 모두 비우시겠습니까?',
+        newAlertSummary: entries => `🔥 새 후속편 발견: ${entries.map(e => `"${e.coreKeyword}" (${e.count}개)`).join(', ')}!`,
+        dismissSeriesAlert: core => `✕ "${core}" 알림 닫기`,
+        dismissAllAlerts: '✕ 모두 닫기',
+        seoTitle: '다른 채널에 올라온 다음 시즌도 놓치지 마세요',
+        seoText: '숏드라마, 애니메이션, 소설 리뷰, AI 연재 영상은 여러 채널에 나뉘어 불규칙하게 올라오는 경우가 많아 유튜브 추천만으로는 다음 화나 시즌 2를 놓치기 쉽습니다. 이 도구는 API 키 없이 영상 제목에서 불필요한 태그를 정리해 핵심 작품명을 추출하고, 여러 채널에서 새 시즌과 후속편을 한 번에 찾아냅니다. 브라우저 로컬 비교 기능으로 새로 올라온 영상만 🔥 NEW 배지로 깔끔하게 알려드립니다.',
+        steps: '3단계 사용법',
+        step1: 'YouTube 영상 링크를 붙여넣고 자동 추출된 작품명과 채널을 확인하세요.',
+        step2: '"후속편 일괄 확인"을 눌러 채널 전반에서 새 시즌과 후속 회차를 검색하세요.',
+        step3: '🔥 NEW 후속편을 확인하고 카드를 클릭해 바로 시청하세요.',
+        faq: '자주 묻는 질문 (FAQ)',
+        q1: '이 추적기는 어떤 기능을 제공하나요?',
+        a1: 'YouTube의 숏드라마, AI 시리즈, 애니메이션, 리뷰 후속편을 자동으로 추적합니다. 아무 회차 링크나 붙여넣으면 작품명을 인식해 시즌 2, 시즌 3, 완결편 등을 알아서 찾아줍니다.',
+        q2: '다시 확인할 때 예전 영상이 계속 중복되지 않는 이유는 무엇인가요?',
+        a2: '브라우저에 저장된 로컬 기록으로 이미 본 영상 ID를 자동으로 걸러내어, 정말 새로 올라온 후속편만 🔥 NEW 배지로 표시하기 때문입니다.',
+        q3: '페이지를 닫으면 목록이 사라지나요? 로그인이 필요한가요?',
+        a3: '회원가입이나 API 키가 전혀 필요 없습니다. 추적 목록과 시청 기록은 현재 브라우저의 LocalStorage에 자동 저장되며, 다시 열면 그대로 복원됩니다.',
+        footer: 'YouTube 후속편·새 시즌 추적기: 로컬 비교 기능으로 연재 업데이트를 빠르게 확인하세요.',
+        footerAbout: '소개',
+        footerContact: '문의하기',
+        footerPrivacy: '개인정보처리방침',
+        footerTerms: '이용약관',
+        footerDisclaimer: '면책조항'
+    },
+    'es': {
+        pageTitle: 'Rastreador de Secuelas de YouTube | Encuentra Temporada 2, Dramas Cortos y Anime',
+        sidebarKicker: 'MI LISTA',
+        footerNavAria: 'Información del sitio y avisos legales',
+        backHome: 'Inicio',
+        brandTitle: 'Rastreador de Secuelas YouTube',
+        scrollTop: 'Volver arriba',
+        how1: 'Pega un enlace',
+        how2: 'Analiza y sigue',
+        how3: 'Detecta estrenos NEW',
+        trackedList: 'Mi lista',
+        clearShort: 'Vaciar',
+        trackingEmpty: 'Aún no sigues ninguna serie.',
+        placeholder: 'Pega un enlace de YouTube o escribe el título…',
+        parse: '🔍 Analizar y seguir',
+        scan: 'Buscar secuelas ahora',
+        mobileTools: '⚙️ Filtros y gestión',
+        editLabel: 'Editar título:',
+        editSelectPlaceholder: '-- Selecciona una serie --',
+        editInputWaitPlaceholder: 'Selecciona una serie primero…',
+        editInputPlaceholder: 'Edita la palabra clave del título…',
+        saveAndRescan: 'Guardar y buscar',
+        channelPrefix: 'Canal:',
+        coreLabel: 'Título clave',
+        manualCorePrompt: 'No se pudo detectar el título; escríbelo manualmente',
+        confirmAdd: 'Seguir serie',
+        cancel: 'Cancelar',
+        view: 'Vista:',
+        all: 'Todos',
+        newOnly: 'Solo estrenos',
+        collapseLabel: 'Mostrar:',
+        showAll: 'Todos los videos',
+        collapseSeason: 'Agrupar por temporada (1 c/u)',
+        blacklistBtn: 'Bloqueados',
+        tracked: 'Siguiendo',
+        lastScan: 'Último escaneo',
+        newCount: 'Nuevos',
+        emptyTitle: 'Todavía no hay resultados',
+        emptyText: 'Pega el enlace de cualquier episodio de YouTube para detectar el título y buscar nuevas temporadas o secuelas.',
+        blacklistTip: '💡 Consejo: Al quitar un video de la lista de bloqueados, volverá a aparecer en futuros escaneos.',
+        closeWindow: 'Cerrar',
+        closeAria: 'Cerrar',
+        blacklistEmptyTitle: 'No hay videos bloqueados',
+        blacklistEmptyDesc: 'Los videos que ocultes con "× Ocultar" aparecerán aquí agrupados por serie.',
+        blacklistGroupTitle: (core) => `Serie: [${core}]`,
+        videoCountShort: n => `${n} ${n === 1 ? 'video' : 'videos'}`,
+        addedSuffix: rel => `Oculto ${rel}`,
+        removeBlacklistBtn: 'Desbloquear',
+        unspecifiedTitle: 'Serie sin título',
+        unknownTitle: 'Video sin título',
+        unknownChannel: 'Canal desconocido',
+        sourceVideoLabel: 'Video de origen',
+        cardNewBadge: '🔥 NUEVO',
+        cardPreviewBadge: '▶ Pasar cursor',
+        cardMarkSeen: '✓ Marcar como visto',
+        cardExclude: '× Ocultar',
+        epBadge: n => `Cap. ${n}`,
+        seasonBadge: n => `Temporada ${n}`,
+        sequelGeneric: 'Secuela',
+        latestSeasonBadge: n => `Últ. T${n}`,
+        removeTrackTitle: 'Dejar de seguir',
+        groupZeroVideos: '0 videos',
+        groupVideoTotal: n => `${n} ${n === 1 ? 'video' : 'videos'}`,
+        emptyGroupText: '📺 Aún no se encontraron secuelas para esta serie.',
+        rescanSeriesBtn: '🚀 Buscar esta serie ahora',
+        expandMore: n => `Ver ${n} ${n === 1 ? 'video más' : 'videos más'} ▾`,
+        collapseNamed: name => `Contraer "${name}" ▴`,
+        summary: (s, n) => `${s} ${s === 1 ? 'serie' : 'series'}${n > 0 ? ` · 🔥 ${n} nuevas` : ''}`,
+        skip: '✕ Omitir',
+        onboardStep1: '① Pega el enlace de un episodio de YouTube o escribe el título',
+        onboardStep2: '② Pulsa "Analizar y seguir" para obtener los datos del video',
+        onboardStep3Core: '③ Escribe o ajusta primero el título clave de la serie',
+        onboardStep3Confirm: '③ ¿Todo correcto? Pulsa "Seguir serie" para empezar',
+        onboardStep4: '④ ¡Pulsa aquí cuando quieras para buscar nuevos estrenos al instante!',
+        relJustNow: 'Ahora mismo',
+        relMin: m => `hace ${m} min`,
+        relHour: h => `hace ${h} h`,
+        relDay: d => `hace ${d} d`,
+        relWeek: w => `hace ${w} sem`,
+        noticeFetching: 'Obteniendo datos del video…',
+        noticeFetchFailed: 'No se pudo obtener la información. Revisa el enlace.',
+        noticeNeedCore: 'Por favor, escribe el título clave de la serie.',
+        noticeAlreadyTracked: core => `Ya estás siguiendo esta serie: ${core}`,
+        noticeAdded: core => `Serie añadida a tu lista: ${core}`,
+        noticeNoTracked: 'Aún no tienes series en tu lista.',
+        noticeScanning: (done, total) => `Buscando secuelas (${done}/${total})…`,
+        noticeStage1: core => `Fase 1: Buscando título principal (${core})`,
+        noticeStage2: desc => `Fase 2: Buscando nuevas temporadas y capítulos (${desc})…`,
+        noticeScanDone: 'Escaneo completo: ya estás al día.',
+        noticeNodeBusy: 'Servidores ocupados. Inténtalo de nuevo en unos segundos.',
+        noticeMarkedSeen: 'Marcado como visto',
+        noticeRemovedSeries: 'Serie eliminada de tu lista',
+        noticeClearedAll: 'Se vació toda la lista',
+        noticeAlertsCleared: 'Se cerraron todas las alertas de estrenos.',
+        noticeUpdatedRescan: core => `"${core}" actualizado. Buscando de nuevo…`,
+        noticeBlacklistAdded: core => `Oculto en la lista de bloqueados de "${core}"`,
+        noticeBlacklistRemoved: core => `Quitado de bloqueados de "${core}". Volverá a aparecer en próximos escaneos.`,
+        alertBlacklistRemoved: (title, core) => `Se quitó "${title}" de los bloqueados de "${core}". Volverá a mostrarse en el próximo escaneo.`,
+        alertSelectSeriesFirst: 'Primero selecciona una serie de la lista desplegable.',
+        alertKeywordEmpty: 'El título clave no puede estar vacío.',
+        confirmClearAll: '¿Seguro que quieres vaciar toda tu lista?',
+        newAlertSummary: entries => `🔥 Nuevas secuelas encontradas: ${entries.map(e => `"${e.coreKeyword}" (${e.count} nuevas)`).join(', ')}!`,
+        dismissSeriesAlert: core => `✕ Cerrar aviso de "${core}"`,
+        dismissAllAlerts: '✕ Cerrar todo',
+        seoTitle: 'No te pierdas la próxima temporada en otros canales',
+        seoText: 'Los dramas cortos, animes, resúmenes y series de IA suelen publicarse en distintos canales sin horario fijo, y el algoritmo de YouTube no siempre te muestra la Temporada 2 o el siguiente capítulo. Esta herramienta extrae el título limpio sin clave API, busca nuevas temporadas y secuelas en múltiples canales y compara los resultados localmente en tu navegador para destacar solo los estrenos realmente nuevos.',
+        steps: 'Guía rápida en 3 pasos',
+        step1: 'Pega el enlace de cualquier episodio de YouTube y confirma el título detectado.',
+        step2: 'Pulsa "Buscar secuelas ahora" para rastrear nuevas temporadas y entregas.',
+        step3: 'Identifica los estrenos 🔥 NUEVO y haz clic en cualquier tarjeta para verlos.',
+        faq: 'Preguntas frecuentes (FAQ)',
+        q1: '¿Para qué sirve este rastreador?',
+        a1: 'Te ayuda a seguir dramas cortos, series de IA, anime y resúmenes en YouTube. Solo pega el enlace de un capítulo para buscar automáticamente la Temporada 2, Temporada 3 y el final sin repetir búsquedas.',
+        q2: '¿Por qué no vuelven a aparecer los videos viejos al escanear?',
+        a2: 'Gracias a la memoria diferencial local, el navegador recuerda los IDs ya vistos y solo resalta con la etiqueta 🔥 NUEVO las secuelas recién descubiertas.',
+        q3: '¿Se borra mi lista al cerrar la página? ¿Necesito registrarme?',
+        a3: 'No necesitas cuenta ni clave API. Tu lista y tu historial se guardan automáticamente en el LocalStorage de tu navegador en este dispositivo.',
+        footer: 'Rastreador de Secuelas YouTube: comparación local para no perderte ningún estreno.',
+        footerAbout: 'Acerca de',
+        footerContact: 'Contacto',
+        footerPrivacy: 'Privacidad',
+        footerTerms: 'Términos',
+        footerDisclaimer: 'Aviso legal'
+    },
+    'vi': {
+        pageTitle: 'Theo Dõi Phần Mới YouTube | Tìm Phần 2, Phim Ngắn & Anime Không Cần Đăng Nhập',
+        sidebarKicker: 'DANH SÁCH',
+        footerNavAria: 'Thông tin trang web và pháp lý',
+        backHome: 'Trang chủ',
+        brandTitle: 'Theo Dõi Phần Mới YouTube',
+        scrollTop: 'Lên đầu trang',
+        how1: 'Dán link tập bất kỳ',
+        how2: 'Phân tích & theo dõi',
+        how3: 'Quét nhanh tập MỚI',
+        trackedList: 'Đang theo dõi',
+        clearShort: 'Xóa hết',
+        trackingEmpty: 'Bạn chưa theo dõi bộ phim nào.',
+        placeholder: 'Dán link YouTube hoặc nhập tên phim…',
+        parse: '🔍 Phân tích & Theo dõi',
+        scan: 'Quét nhanh tập mới',
+        mobileTools: '⚙️ Lọc & Quản lý',
+        editLabel: 'Sửa từ khóa phim:',
+        editSelectPlaceholder: '-- Chọn phim đang theo dõi --',
+        editInputWaitPlaceholder: 'Hãy chọn phim trước…',
+        editInputPlaceholder: 'Chỉnh sửa từ khóa tên phim…',
+        saveAndRescan: 'Lưu & quét lại',
+        channelPrefix: 'Kênh:',
+        coreLabel: 'Từ khóa tên phim',
+        manualCorePrompt: 'Không nhận diện được tên phim, vui lòng tự nhập',
+        confirmAdd: 'Thêm theo dõi',
+        cancel: 'Hủy',
+        view: 'Chế độ xem:',
+        all: 'Tất cả',
+        newOnly: 'Chỉ tập mới',
+        collapseLabel: 'Hiển thị:',
+        showAll: 'Mọi video',
+        collapseSeason: 'Gộp theo phần (mỗi phần 1)',
+        blacklistBtn: 'Danh sách ẩn',
+        tracked: 'Đang theo dõi',
+        lastScan: 'Quét gần nhất',
+        newCount: 'Tập mới',
+        emptyTitle: 'Chưa có kết quả tập mới',
+        emptyText: 'Hãy dán link một tập YouTube bất kỳ để hệ thống tự tách tên phim và tìm phần 2, tập mới nhất.',
+        blacklistTip: '💡 Mẹo: Gỡ video khỏi danh sách ẩn sẽ giúp video xuất hiện trở lại trong lần quét sau.',
+        closeWindow: 'Đóng',
+        closeAria: 'Đóng',
+        blacklistEmptyTitle: 'Chưa có video nào bị ẩn',
+        blacklistEmptyDesc: 'Khi bạn nhấn "× Ẩn video" trên thẻ phim, video đó sẽ nằm ở đây theo đúng tên bộ phim.',
+        blacklistGroupTitle: (core) => `Phim: [${core}]`,
+        videoCountShort: n => `${n} video`,
+        addedSuffix: rel => `Đã ẩn ${rel}`,
+        removeBlacklistBtn: 'Bỏ ẩn',
+        unspecifiedTitle: 'Chưa đặt tên',
+        unknownTitle: 'Video không tiêu đề',
+        unknownChannel: 'Kênh không rõ',
+        sourceVideoLabel: 'Video nguồn đã thêm',
+        cardNewBadge: '🔥 Tập MỚI',
+        cardPreviewBadge: '▶ Di chuột xem trước',
+        cardMarkSeen: '✓ Đánh dấu đã xem',
+        cardExclude: '× Ẩn video',
+        epBadge: n => `Tập ${n}`,
+        seasonBadge: n => `Phần ${n}`,
+        sequelGeneric: 'Phần tiếp',
+        latestSeasonBadge: n => `Mới nhất P${n}`,
+        removeTrackTitle: 'Bỏ theo dõi',
+        groupZeroVideos: '0 video',
+        groupVideoTotal: n => `${n} video`,
+        emptyGroupText: '📺 Chưa tìm thấy tập tiếp theo cho bộ phim này.',
+        rescanSeriesBtn: '🚀 Quét ngay bộ này',
+        expandMore: n => `Xem thêm ${n} video ▾`,
+        collapseNamed: name => `Thu gọn "${name}" ▴`,
+        summary: (s, n) => `${s} phim${n > 0 ? ` · 🔥 ${n} mới` : ''}`,
+        skip: '✕ Bỏ qua',
+        onboardStep1: '① Dán link tập YouTube bất kỳ hoặc nhập tên bộ phim',
+        onboardStep2: '② Nhấn "Phân tích & Theo dõi" để lấy thông tin video',
+        onboardStep3Core: '③ Hãy nhập hoặc chỉnh sửa "Từ khóa tên phim" trước',
+        onboardStep3Confirm: '③ Xác nhận tên phim xong, nhấn "Thêm theo dõi"',
+        onboardStep4: '④ Từ giờ chỉ cần nhấn vào đây để quét tập mới bất cứ lúc nào!',
+        relJustNow: 'Vừa xong',
+        relMin: m => `${m} phút trước`,
+        relHour: h => `${h} giờ trước`,
+        relDay: d => `${d} ngày trước`,
+        relWeek: w => `${w} tuần trước`,
+        noticeFetching: 'Đang lấy thông tin video…',
+        noticeFetchFailed: 'Không lấy được thông tin video. Vui lòng kiểm tra lại link.',
+        noticeNeedCore: 'Vui lòng nhập từ khóa tên phim.',
+        noticeAlreadyTracked: core => `Phim đã có trong danh sách: ${core}`,
+        noticeAdded: core => `Đã thêm vào danh sách theo dõi: ${core}`,
+        noticeNoTracked: 'Bạn chưa thêm phim nào để quét.',
+        noticeScanning: (done, total) => `Đang quét tập mới (${done}/${total})…`,
+        noticeStage1: core => `Bước 1: Tìm theo tên gốc (${core})`,
+        noticeStage2: desc => `Bước 2: Dò tìm phần & tập kế tiếp (${desc})…`,
+        noticeScanDone: 'Quét hoàn tất — bạn đã cập nhật tất cả tập mới nhất.',
+        noticeNodeBusy: 'Máy chủ tìm kiếm đang bận, vui lòng thử lại sau ít giây.',
+        noticeMarkedSeen: 'Đã đánh dấu là đã xem',
+        noticeRemovedSeries: 'Đã bỏ theo dõi bộ phim',
+        noticeClearedAll: 'Đã xóa toàn bộ danh sách theo dõi',
+        noticeAlertsCleared: 'Đã tắt toàn bộ thông báo tập mới.',
+        noticeUpdatedRescan: core => `Đã cập nhật "${core}", đang quét lại ngay…`,
+        noticeBlacklistAdded: core => `Đã thêm vào danh sách ẩn của "${core}"`,
+        noticeBlacklistRemoved: core => `Đã gỡ khỏi danh sách ẩn của "${core}". Video sẽ hiện lại ở lần quét sau.`,
+        alertBlacklistRemoved: (title, core) => `Đã gỡ "${title}" khỏi danh sách ẩn của "${core}". Lần quét sau sẽ tìm lại bình thường.`,
+        alertSelectSeriesFirst: 'Vui lòng chọn một bộ phim trong danh sách trước!',
+        alertKeywordEmpty: 'Từ khóa tên phim không được để trống!',
+        confirmClearAll: 'Bạn có chắc muốn xóa toàn bộ danh sách đang theo dõi?',
+        newAlertSummary: entries => `🔥 Phát hiện tập mới: ${entries.map(e => `"${e.coreKeyword}" (${e.count} tập mới)`).join(', ')}!`,
+        dismissSeriesAlert: core => `✕ Tắt thông báo "${core}"`,
+        dismissAllAlerts: '✕ Tắt tất cả',
+        seoTitle: 'Không bỏ lỡ phần tiếp theo dù đăng ở kênh khác',
+        seoText: 'Phim ngắn, anime, review truyện và series AI trên YouTube thường ra tập không cố định và rải rác ở nhiều kênh khác nhau. Công cụ này tự động lọc bỏ từ thừa trong tiêu đề mà không cần API Key, trích xuất đúng tên phim để quét các phần 2, phần 3 và tập mới nhất xuyên kênh. Cơ chế so sánh cục bộ ngay trên trình duyệt chỉ đánh dấu 🔥 Tập MỚI với những video chưa từng xuất hiện.',
+        steps: 'Hướng dẫn 3 bước đơn giản',
+        step1: 'Dán link một tập YouTube bất kỳ và kiểm tra tên phim tự động tách.',
+        step2: 'Nhấn "Quét nhanh tập mới" để tìm các phần tiếp theo trên nhiều kênh.',
+        step3: 'Xem ngay các thẻ có nhãn 🔥 Tập MỚI và bấm vào để xem trên YouTube.',
+        faq: 'Câu hỏi thường gặp (FAQ)',
+        q1: 'Công cụ này giúp tôi làm gì?',
+        a1: 'Giúp bạn theo dõi phim ngắn, series AI, anime và video review trên YouTube. Chỉ cần dán link một tập bất kỳ, công cụ sẽ tự tìm phần 2, phần 3 và tập cuối mà không cần gõ tìm thủ công.',
+        q2: 'Vì sao mỗi lần quét không bị lặp lại video cũ?',
+        a2: 'Trình duyệt tự lưu lại mã video đã quét để so sánh cục bộ, lọc bỏ video cũ và chỉ gắn nhãn 🔥 Tập MỚI cho những tập thực sự mới phát hiện.',
+        q3: 'Đóng trang web có mất danh sách không? Có cần đăng nhập không?',
+        a3: 'Không cần tạo tài khoản hay nhập API Key. Danh sách và lịch sử đã xem được lưu trực tiếp trong LocalStorage của trình duyệt trên thiết bị này.',
+        footer: 'Theo Dõi Phần Mới YouTube: so sánh cục bộ giúp bạn bắt trọn mọi tập mới.',
+        footerAbout: 'Giới thiệu',
+        footerContact: 'Liên hệ',
+        footerPrivacy: 'Chính sách bảo mật',
+        footerTerms: 'Điều khoản dịch vụ',
+        footerDisclaimer: 'Miễn trừ trách nhiệm'
+    },
+    'id': {
+        pageTitle: 'Pelacak Sekuel & Musim Baru YouTube | Cari Musim 2, Drama Pendek & Anime Terbaru',
+        sidebarKicker: 'DAFTAR SAYA',
+        footerNavAria: 'Informasi situs dan ketentuan hukum',
+        backHome: 'Beranda',
+        brandTitle: 'Pelacak Sekuel YouTube',
+        scrollTop: 'Ke atas',
+        how1: 'Tempel link episode',
+        how2: 'Analisis & ikuti',
+        how3: 'Temukan sekuel BARU',
+        trackedList: 'Daftar Ikuti',
+        clearShort: 'Hapus Semua',
+        trackingEmpty: 'Belum ada serial yang diikuti.',
+        placeholder: 'Tempel tautan YouTube atau ketik judul serial…',
+        parse: '🔍 Analisis & Ikuti',
+        scan: 'Pindai Semua Sekuel',
+        mobileTools: '⚙️ Filter & Kelola',
+        editLabel: 'Edit Kata Kunci:',
+        editSelectPlaceholder: '-- Pilih serial yang diikuti --',
+        editInputWaitPlaceholder: 'Pilih serial terlebih dahulu…',
+        editInputPlaceholder: 'Ubah kata kunci judul serial…',
+        saveAndRescan: 'Simpan & Pindai',
+        channelPrefix: 'Channel:',
+        coreLabel: 'Judul Serial',
+        manualCorePrompt: 'Judul tidak terdeteksi — silakan ketik secara manual',
+        confirmAdd: 'Ikuti Serial',
+        cancel: 'Batal',
+        view: 'Tampilan:',
+        all: 'Semua',
+        newOnly: 'Sekuel Baru Saja',
+        collapseLabel: 'Grup:',
+        showAll: 'Semua Video',
+        collapseSeason: 'Gabung per Musim (1/musim)',
+        blacklistBtn: 'Daftar Blokir',
+        tracked: 'Diikuti',
+        lastScan: 'Pindai Terakhir',
+        newCount: 'Sekuel Baru',
+        emptyTitle: 'Belum ada hasil sekuel',
+        emptyText: 'Tempel tautan satu episode YouTube agar alat ini mendeteksi judul dan mencari musim atau sekuel berikutnya.',
+        blacklistTip: '💡 Tips: Menghapus video dari daftar blokir akan menampilkannya lagi pada pemindaian berikutnya.',
+        closeWindow: 'Tutup',
+        closeAria: 'Tutup',
+        blacklistEmptyTitle: 'Belum ada video yang diblokir',
+        blacklistEmptyDesc: 'Video yang kamu sembunyikan dengan "× Sembunyikan" akan muncul di sini khusus untuk serial tersebut.',
+        blacklistGroupTitle: (core) => `Serial: [${core}]`,
+        videoCountShort: n => `${n} video`,
+        addedSuffix: rel => `Diblokir ${rel}`,
+        removeBlacklistBtn: 'Buka Blokir',
+        unspecifiedTitle: 'Tanpa Judul',
+        unknownTitle: 'Video tanpa judul',
+        unknownChannel: 'Channel tidak diketahui',
+        sourceVideoLabel: 'Video sumber',
+        cardNewBadge: '🔥 Sekuel BARU',
+        cardPreviewBadge: '▶ Arahkan kursor',
+        cardMarkSeen: '✓ Tandai sudah ditonton',
+        cardExclude: '× Sembunyikan',
+        epBadge: n => `Eps ${n}`,
+        seasonBadge: n => `Musim ${n}`,
+        sequelGeneric: 'Sekuel',
+        latestSeasonBadge: n => `Terbaru S${n}`,
+        removeTrackTitle: 'Berhenti mengikuti',
+        groupZeroVideos: '0 video',
+        groupVideoTotal: n => `${n} video`,
+        emptyGroupText: '📺 Belum ada sekuel yang ditemukan untuk serial ini.',
+        rescanSeriesBtn: '🚀 Pindai Serial Ini Sekarang',
+        expandMore: n => `Tampilkan ${n} video lainnya ▾`,
+        collapseNamed: name => `Ciutkan "${name}" ▴`,
+        summary: (s, n) => `${s} diikuti${n > 0 ? ` · 🔥 ${n} baru` : ''}`,
+        skip: '✕ Lewati',
+        onboardStep1: '① Tempel tautan episode YouTube atau ketik judul serial',
+        onboardStep2: '② Ketuk "Analisis & Ikuti" untuk mengambil info video',
+        onboardStep3Core: '③ Masukkan atau sesuaikan "Judul Serial" terlebih dahulu',
+        onboardStep3Confirm: '③ Sudah pas? Ketuk "Ikuti Serial" untuk mulai melacak',
+        onboardStep4: '④ Ketuk di sini kapan saja untuk memindai sekuel terbaru sekali klik!',
+        relJustNow: 'Baru saja',
+        relMin: m => `${m} mnt lalu`,
+        relHour: h => `${h} jam lalu`,
+        relDay: d => `${d} hari lalu`,
+        relWeek: w => `${w} mgg lalu`,
+        noticeFetching: 'Mengambil informasi video…',
+        noticeFetchFailed: 'Gagal mengambil info video. Periksa kembali tautannya.',
+        noticeNeedCore: 'Silakan masukkan kata kunci judul serial.',
+        noticeAlreadyTracked: core => `Sudah ada di daftar ikuti: ${core}`,
+        noticeAdded: core => `Berhasil mengikuti: ${core}`,
+        noticeNoTracked: 'Belum ada serial di daftar ikuti.',
+        noticeScanning: (done, total) => `Memindai sekuel (${done}/${total})…`,
+        noticeStage1: core => `Tahap 1: Mencari judul inti (${core})`,
+        noticeStage2: desc => `Tahap 2: Memeriksa musim & episode berikutnya (${desc})…`,
+        noticeScanDone: 'Pemindaian selesai — semua sudah paling terbaru.',
+        noticeNodeBusy: 'Server pencarian sedang sibuk. Coba lagi sebentar lagi.',
+        noticeMarkedSeen: 'Ditandai sudah ditonton',
+        noticeRemovedSeries: 'Berhenti mengikuti serial',
+        noticeClearedAll: 'Semua daftar ikuti telah dihapus',
+        noticeAlertsCleared: 'Semua notifikasi sekuel baru telah ditutup.',
+        noticeUpdatedRescan: core => `"${core}" diperbarui, memindai ulang sekarang…`,
+        noticeBlacklistAdded: core => `Ditambahkan ke daftar blokir "${core}"`,
+        noticeBlacklistRemoved: core => `Dihapus dari daftar blokir "${core}". Akan muncul lagi saat pindai berikutnya.`,
+        alertBlacklistRemoved: (title, core) => `"${title}" telah dihapus dari daftar blokir "${core}" dan akan muncul kembali pada pemindaian berikutnya.`,
+        alertSelectSeriesFirst: 'Pilih serial dari daftar terlebih dahulu.',
+        alertKeywordEmpty: 'Kata kunci judul tidak boleh kosong.',
+        confirmClearAll: 'Hapus seluruh daftar serial yang diikuti?',
+        newAlertSummary: entries => `🔥 Sekuel baru ditemukan: ${entries.map(e => `"${e.coreKeyword}" (${e.count} baru)`).join(', ')}!`,
+        dismissSeriesAlert: core => `✕ Tutup info "${core}"`,
+        dismissAllAlerts: '✕ Tutup Semua',
+        seoTitle: 'Jangan Lewatkan Musim Berikutnya di Channel Lain',
+        seoText: 'Drama pendek, anime, alur cerita, dan serial AI di YouTube sering diunggah di channel berbeda dengan jadwal tidak menentu sehingga mudah terlewat di beranda. Alat ini membersihkan judul video tanpa API Key, mengekstrak judul inti, lalu memindai musim baru dan sekuel lintas channel. Dengan memori lokal di browser, hanya rilisan terbaru yang ditandai 🔥 Sekuel BARU.',
+        steps: 'Cara Pakai dalam 3 Langkah',
+        step1: 'Tempel tautan satu episode YouTube dan pastikan judul yang terdeteksi sudah tepat.',
+        step2: 'Ketuk "Pindai Semua Sekuel" untuk mencari musim baru dan kelanjutan lintas channel.',
+        step3: 'Cek label 🔥 Sekuel BARU dan klik kartu video untuk langsung menonton.',
+        faq: 'Pertanyaan Umum (FAQ)',
+        q1: 'Apa kegunaan utama pelacak ini?',
+        a1: 'Membantu melacak drama pendek, serial AI, anime, dan video alur cerita di YouTube. Cukup tempel satu tautan episode untuk mencari Musim 2, Musim 3, dan episode terbaru secara otomatis.',
+        q2: 'Mengapa video lama tidak terus muncul lagi saat dipindai?',
+        a2: 'Browser menyimpan riwayat ID video secara lokal sehingga unggahan lama otomatis tersaring, dan hanya sekuel baru yang ditandai 🔥 Sekuel BARU.',
+        q3: 'Apakah daftar saya hilang jika tab ditutup? Perlu login?',
+        a3: 'Tidak perlu akun atau API Key. Daftar ikuti dan riwayat tontonan tersimpan otomatis di LocalStorage browser pada perangkat ini.',
+        footer: 'Pelacak Sekuel YouTube: pembandingan lokal agar tak ketinggalan episode terbaru.',
+        footerAbout: 'Tentang Kami',
+        footerContact: 'Kontak',
+        footerPrivacy: 'Kebijakan Privasi',
+        footerTerms: 'Ketentuan Layanan',
+        footerDisclaimer: 'Penafian'
+    }
+};
+
+// 全站長篇區塊（推薦專欄卡片、深度指南、工具完整介紹、頁尾免責聲明）七國在地化翻譯
+// 註：zh-TW 於啟動時擷取原始靜態 HTML 快照原樣還原，確保靜態 SEO 區塊一字不動
+const PAGE_CONTENT_I18N = {
+    'en': {
+        featured: {
+            sectionAria: 'Featured In-Depth Guide',
+            badge: 'Ranking Algorithm · NLP Cleanup',
+            readTime: '28 min read',
+            title: '2026 YouTube Algorithm & Serialized Video Guide: How to Beat Missed Recommendations Using NLP Title Cleanup and Local Diff Tracking',
+            desc: 'A deep dive into candidate generation and ranking bottlenecks in YouTube’s two-tower recommendation system, plus keyless oEmbed parsing, six-stage regex cleanup, Local Diff snapshots, and how they boost signal-to-noise ratio by 5×.',
+            companionLabel: '🛠️ Companion Tool:',
+            companionBadge: 'Open Sequel Tracker',
+            cta: 'Read full guide →'
+        },
+        deepGuide: {
+            title: 'How to Track YouTube Sequels: From Season 2 to the Finale',
+            intro: 'When following short dramas, anime, or story recaps on YouTube, the hardest part isn’t finding videos—it’s that one story gets scattered across multiple channels, upload batches, and inconsistent titles (“Season 2”, “S2”, “Part 2”, or “Finale”). This tool strips noise from your source video title to extract the core name, then searches across seasons, episode numbers, sequel cues, and channels. Rather than claiming private access to YouTube, it organizes public search results into a clean shortlist so you can quickly verify real continuations.',
+            s1Title: 'Cross-Channel Sequel Detection & Local Diff',
+            s1Body: 'Tracking re-uploads and multi-channel releases works best when you don’t rely on channel name alone. Results are filtered by core title keywords and scored by explicit season numbers, sequel phrases, title overlap, and upload time—so episodes on different channels still group together when they share the same story title. After each scan, video IDs are stored in your browser’s LocalStorage snapshot, flagging only previously unseen uploads as NEW to cut down repetitive scrolling.',
+            s2Title: 'Avoiding Fake Sequels in Short Dramas & Anime',
+            s2Body: 'Labels like “Latest”, “Full Version”, or “Finale” don’t always mean a genuine new episode. Always check the upload date, channel, runtime, and thumbnail to rule out trailers, recuts, or re-uploads. If an unrelated video slips in, hide it with the block button while keeping your original source episode handy for reference. This tool organizes public metadata and rankings—it does not guarantee official release schedules.',
+            faqTitle: 'Frequently Asked Questions (FAQ)',
+            faqs: [
+                ['How can this tool find sequels uploaded on completely different channels?', 'Instead of matching only one channel, the tracker combines your core title keyword, season and episode cues, sequel terms, and title similarity. As long as a public title keeps enough identifying keywords, uploads from other channels can be grouped into the same series for you to verify.'],
+                ['How does it reduce false positives from trailers, clickbait, or fan edits?', 'Ranking prioritizes explicit season/episode numbers, sequel markers, and recency, while showing the channel name, thumbnail, runtime, and direct link on every card. Because public titles can still be misleading, we recommend checking runtime and channel before watching, and using “Hide” to block bad matches.'],
+                ['Is there a limit to how many series I can track? Will it slow down?', 'Your watchlist lives in browser LocalStorage and only renders active cards when updated, so tracking dozens of series stays smooth. If your catalog grows very large over time, removing finished series or hidden links helps keep scans fast and responsive.']
+            ]
+        },
+        toolIntro: {
+            title: 'YouTube Sequel & Season Tracker | Find Season 2, Short Drama Sequels & Story Recap Updates',
+            meta: 'Maintained by GugoPro | Overview of workflow, data sources, privacy design, and usage notes.',
+            introHtml: '<strong>YouTube Sequel &amp; Season Tracker (GugoPro)</strong> is a free, zero-install web tool built to help viewers keep up with short dramas, anime, AI web series, novel recaps, and multi-part YouTube playlists. When new seasons appear on different channels under varied titles like “Season 2”, “S2”, “Sequel”, or “Finale”, YouTube’s home feed often misses them. Just paste one episode link to build your personal watchlist and scan for new releases in one click.',
+            sections: [
+                {
+                    h3: 'What problem does this tool solve?',
+                    p: 'Many viewers remember a character or thumbnail but forget the exact title—or finish Season 1 without realizing Season 2 already dropped on another channel. The tracker cleans public video titles to extract the core series name, pairs it with season, episode, and sequel queries, and gathers candidates in one view so you can stop repeating manual searches.'
+                },
+                {
+                    h3: 'How to use YouTube Sequel Tracker',
+                    ol: [
+                        ['Paste a video link: ', 'Enter any YouTube watch, youtu.be, Shorts, or embed URL—or type a series title directly.'],
+                        ['Parse & follow: ', 'Review the detected series title and channel, and refine the core keyword if needed before adding it to your watchlist.'],
+                        ['Scan all sequels in one click: ', 'The tracker pulls cross-channel candidates ranked by season, episode count, title similarity, and upload date.'],
+                        ['Spot new releases & watch: ', 'Unseen uploads carry a “🔥 NEW” badge. Click any card to open it on YouTube, or hover on desktop to preview.']
+                    ]
+                },
+                {
+                    h3: 'Local Diff Memory & Privacy-First Design',
+                    p: 'Your watchlist, watched video IDs, and scan snapshots stay strictly inside your browser’s LocalStorage—no account sign-up and no YouTube API Key required. Because data is stored locally, lists do not sync across devices and will clear if you wipe browser data. This tool only indexes public metadata and links; it never downloads or hosts YouTube media files.'
+                },
+                {
+                    h3: 'Popular Use Cases',
+                    ul: [
+                        'Checking for Anime Season 2, Season 3, and newly uploaded episodes.',
+                        'Following short drama sequels, full compilations, and finales across channels.',
+                        'Catching up on novel recaps and storytelling channels after hiatuses.',
+                        'Organizing AI short dramas and serialized web stories by season and episode.',
+                        'Building a touch-friendly mobile watchlist for one-tap daily checks.'
+                    ]
+                },
+                {
+                    h3: 'Things to Keep in Mind',
+                    p: 'Search results come from public endpoints and video metadata, which can be affected by title styles, re-uploads, trailers, recuts, or network availability. Always verify the channel, duration, upload date, and thumbnail when seeing labels like “Full” or “Finale”. This is an independent tracking utility—not an official YouTube recommendation or release-date guarantee.'
+                },
+                {
+                    h3: 'Mobile & Touch-Friendly Experience',
+                    p: 'Designed for phones and tablets as well as desktop, the tracker adapts your watchlist into compact scrollable chips with comfortable touch targets. Tap any thumbnail on mobile to jump straight to YouTube, or hover on desktop for a quick preview. Floating Back-to-Top and Collapse buttons keep long episode lists easy to navigate.'
+                },
+                {
+                    h3: 'How to Tell If a Result Is a Real Sequel',
+                    p: 'Every card displays thumbnail, runtime, channel, upload time, core title, and parsed season/episode tags. The “🔥 NEW” badge simply means the video wasn’t in your local history yet—not that it is officially verified. Compare season/episode numbers, check the creator and runtime, and tap “Hide” to blacklist trailers or unrelated clips.'
+                }
+            ],
+            keywordsLabel: 'Best for: ',
+            keywordsBody: 'No-install YouTube Sequel Tracker for finding anime Season 2 updates, short drama finales, story recap continuations, and cross-channel episode lists. Only public metadata and links are organized; please verify video sources, upload dates, and copyright status on YouTube.',
+            copyrightLabel: 'Third-Party & Copyright Notice: ',
+            copyrightBody: 'This tool only searches and organizes public YouTube metadata and links; it does not download or store media files. All videos, thumbnails, channels, and trademarks belong to YouTube and their respective creators. Users must comply with YouTube’s Terms of Service and applicable local laws.'
+        },
+        trademarkDisclaimer: 'GugoPro is an independent software project and is not affiliated with, authorized, sponsored, or endorsed by Google LLC, YouTube, Amazon.com, Inc., or GoPro, Inc. All trademarks and brand names mentioned on this site belong to their respective owners.'
+    },
+    'ja': {
+        featured: {
+            sectionAria: 'おすすめ解説コラム',
+            badge: '推薦アルゴリズム・NLPノイズ除去',
+            readTime: '読了目安 28分',
+            title: '2026年 YouTubeアルゴリズムと連載動画検索の完全ガイド：おすすめの取りこぼしを防ぎ、NLP正規表現とローカル差分比較でクロスチャンネル追跡を実現する方法',
+            desc: 'YouTubeのツータワー型ニューラル推薦モデルにおける候補生成とランキングの課題を解説。APIキー不要のoEmbed解析、6段階ノイズ除去、Local Diff差分管理で検索精度（SNR）を5倍高める仕組みを紹介します。',
+            companionLabel: '🛠️ 関連ツール：',
+            companionBadge: '続編トラッカーを使う',
+            cta: 'コラム全文を読む →'
+        },
+        deepGuide: {
+            title: 'YouTube 続編追跡のコツ：第2期から最終回まで見極めるワークフロー',
+            intro: 'ショートドラマやアニメ、小説解説を追うときに困るのは「動画が見つからない」ことではなく、同じ作品が複数チャンネルに分散し、「第2期」「S2」「続編」「最終回」など表記がバラバラな点です。本ツールは元動画のタイトルから余分な表記を取り除いて作品名を抽出し、シーズン数・話数・続編ワードを組み合わせて公開検索結果を整理します。すべての動画を自動保証するのではなく、確認しやすい候補リストとしてまとめる仕組みです。',
+            s1Title: 'チャンネル横断の続編検出とローカル差分管理（Local Diff）',
+            s1Body: '別チャンネルでの配信やまとめ動画を拾うには、チャンネル名だけに頼らない検索が欠かせません。本ツールは作品名キーワードで候補を絞り込み、シーズン数・続編ワード・タイトルの一致度・公開日時でスコア付けするため、別チャンネルの投稿でも同じシリーズとしてまとまります。巡回ごとに動画IDをブラウザのLocalStorageに保存し、未確認の新着だけに「NEW」を付けることで重複チェックの手間を減らします。',
+            s2Title: 'AIショートドラマ・アニメ追っかけの注意点（釣り動画対策）',
+            s2Body: '「最新」「完全版」「最終回」と書かれていても、実際は予告編や切り抜き、再アップロードの場合があります。公開日・チャンネル名・再生時間・サムネイルを確認してから視聴するのがおすすめです。無関係な動画が混ざった場合は「非表示」ボタンで除外でき、元動画もリストに残せます。本ツールは公開情報の整理を行うものであり、公式の配信日程を保証するものではありません。',
+            faqTitle: 'よくある質問（FAQ）',
+            faqs: [
+                ['別チャンネルに投稿された続編でも見つかるのはなぜですか？', 'チャンネル名だけでなく、作品名キーワード、シーズン・話数表記、続編ワード、タイトルの類似度を総合して検索しているためです。公開タイトルに作品の手がかりが残っていれば同一シリーズ候補として表示されます。視聴前に投稿元をご確認ください。'],
+                ['偽の続編や予告編、釣りタイトルはどう見分ければいいですか？', 'システム側でシーズン・話数・続編表記や公開日時を優先して並べ替え、サムネイル・再生時間・チャンネル名・リンクを一覧表示します。最終的な真偽は公開タイトルだけでは判定できないため、再生時間やチャンネルを確認し、不要な動画は「非表示」でブロックしてください。'],
+                ['登録できる作品数に上限はありますか？たくさん登録しても重くなりませんか？', 'データはすべてブラウザのLocalStorageに保存され、表示更新時に必要なカードだけを描画するため、数十作品程度なら快適に動作します。履歴が増えてきたら、見終わった作品や不要なリンクを整理するとさらに軽快に保てます。']
+            ]
+        },
+        toolIntro: {
+            title: 'YouTube 続編・新シーズン追跡ツール｜アニメ2期・ショートドラマ続編・解説動画の新着チェック',
+            meta: '運営：GugoPro｜ツールの使い方、データ取得方式、プライバシー設計、ご利用上の注意をまとめています。',
+            introHtml: '<strong>YouTube 続編・新シーズン追跡ツール（GugoPro）</strong>は、インストール不要・アカウント登録不要で使える無料Webツールです。ショートドラマ、アニメ、AI連載動画、小説解説、長編シリーズの続編をまとめて追跡できます。別チャンネルに分散したり「第2期」「S2」「続編」「最終回」と表記が揺れたりしてホーム画面に出てこない続編も、動画URLを1本貼るだけでウォッチリスト化し、ワンクリックで新着をチェックできます。',
+            sections: [
+                {
+                    h3: 'このツールで解決できること',
+                    p: '「登場人物やサムネは覚えているのに作品名を忘れた」「1期を見終わったあと、別チャンネルで2期が出ているのに気づかなかった」という悩みを解消します。公開タイトルから作品名を自動抽出し、新シーズン・続編・話数ワードと組み合わせて候補を一括表示するため、毎回手動で検索し直す手間が省けます。'
+                },
+                {
+                    h3: '使い方ガイド',
+                    ol: [
+                        ['動画URLを貼り付ける：', 'YouTubeの通常URL、youtu.be、ショート動画、埋め込みURLに対応。作品名を直接入力してもOKです。'],
+                        ['解析して登録する：', '自動抽出された作品名とチャンネル名を確認し、必要に応じてキーワードを微調整してからリストに追加します。'],
+                        ['新着続編を一括チェック：', 'シーズン数・続編ワード・タイトル一致度・公開日時をもとに、チャンネル横断で候補を収集します。'],
+                        ['NEWマークを確認して視聴：', '前回までになかった動画には「🔥 NEW」が表示されます。カードをタップすればYouTubeへ移動でき、PCではカーソルを合わせてプレビュー可能です。']
+                    ]
+                },
+                {
+                    h3: 'ローカル差分記憶とプライバシー設計（Local Diff）',
+                    p: 'ウォッチリスト、視聴済みID、過去の巡回スナップショットはすべてお使いのブラウザ内（LocalStorage）に保存されます。会員登録やAPIキー入力は一切不要です。端末間での自動同期は行われず、ブラウザ履歴を削除すると消えるためご注意ください。本ツールは公開メタデータとリンクのみを整理し、動画ファイルのダウンロードや保存は行いません。'
+                },
+                {
+                    h3: 'こんなときに便利',
+                    ul: [
+                        'アニメ第2期・第3期や最新話の配信状況をチェックしたいとき。',
+                        '複数チャンネルにまたがるショートドラマの続編・総集編・最終回を追いたいとき。',
+                        '更新が止まっていた小説解説・朗読シリーズの続きを探したいとき。',
+                        'AIショートドラマや連載ストーリーをシーズン・話数ごとに整理したいとき。',
+                        'スマホで自分専用の追っかけリストを作り、ワンタップで巡回したいとき。'
+                    ]
+                },
+                {
+                    h3: 'ご利用前の注意事項',
+                    p: '検索結果は公開ノードおよび公開動画情報に基づくため、タイトル表記の揺れ、転載、予告編、切り抜き、通信状況などの影響を受ける場合があります。「完全版」「最新」「最終回」といった表記があっても、チャンネル・公開日・再生時間・内容を必ずご自身でご確認ください。本ツールは補助ツールであり、YouTube公式の推奨や配信保証を行うものではありません。'
+                },
+                {
+                    h3: 'スマホ・タブレットでも快適な操作性',
+                    p: 'スマートフォンやタブレット画面に合わせてウォッチリストをコンパクトに配置し、入力欄やボタンも片手で押しやすい設計にしています。スマホではサムネイルをタップするだけでYouTubeを開け、長い一覧でもフローティングの「トップへ戻る」「折りたたむ」ボタンで素早く操作できます。'
+                },
+                {
+                    h3: '本物の続編かどうか見極めるポイント',
+                    p: '各カードにはサムネイル、再生時間、チャンネル名、公開時期、作品名、シーズン／話数バッジが表示されます。「🔥 NEW」はこのブラウザの履歴にまだなかった新着候補という意味であり、公式続編の認定ではありません。話数の連続性や投稿チャンネル、再生時間を確認し、予告編や無関係な動画は「× 非表示」で除外してください。'
+                }
+            ],
+            keywordsLabel: '対応ジャンル：',
+            keywordsBody: 'インストール不要のYouTube続編追跡ツール。アニメ第2期チェック、ショートドラマ最終回・総集編探し、小説解説の続き検索、チャンネル横断の連載整理に最適です。公開情報とリンクのみを整理するため、配信元や著作権状況はYouTube上でご確認ください。',
+            copyrightLabel: '第三者サービスおよび著作権に関する表記：',
+            copyrightBody: '本ツールは公開されているYouTube動画情報の検索・整理・リンク表示のみを行い、映像や音声ファイルのダウンロード・保存は一切行いません。動画・サムネイル・チャンネル・商標の権利はYouTubeおよび各権利者に帰属します。ご利用にあたってはYouTube利用規約および関連法令を遵守してください。'
+        },
+        trademarkDisclaimer: 'GugoProは独立したソフトウェア開発プロジェクトであり、Google LLC、YouTube、Amazon.com, Inc.、GoPro, Inc.との提携、公式認可、スポンサーシップ、推奨関係は一切ありません。本サイトに記載されたすべての商標およびブランド名は各権利者に帰属します。'
+    },
+    'ko': {
+        featured: {
+            sectionAria: '추천 심층 칼럼',
+            badge: '추천 알고리즘 · NLP 정제',
+            readTime: '읽는 시간 약 28분',
+            title: '2026 YouTube 추천 알고리즘과 연재 영상 검색 완벽 가이드: 추천 누락을 해결하고 NLP 정규식 정제·로컬 차분 비교로 채널을 넘나드는 정주행 루프 만들기',
+            desc: 'YouTube 투타워 신경망 추천 시스템의 후보 생성 및 랭킹 한계를 분석합니다. API 키 없는 oEmbed 파싱, 6단계 제목 정제, Local Diff 로컬 스냅샷으로 검색 신호대잡음비(SNR)를 5배 높이는 원리를 정리했습니다.',
+            companionLabel: '🛠️ 함께 쓰는 도구:',
+            companionBadge: '후속편 추적기 바로가기',
+            cta: '칼럼 전문 보기 →'
+        },
+        deepGuide: {
+            title: 'YouTube 후속편 추적 노하우: 시즌 2부터 결말까지 놓치지 않는 워크플로우',
+            intro: '숏폼 드라마, 애니메이션, 소설 리뷰를 챙겨 볼 때 가장 번거로운 점은 같은 작품이 여러 채널로 흩어져 있고 제목도 “시즌 2”, “S2”, “후속편”, “결말”처럼 제각각이라는 것입니다. 이 도구는 원본 영상 제목에서 불필요한 수식어를 정리해 핵심 작품명을 뽑아낸 뒤, 시즌·회차·후속편 키워드와 함께 공개 검색 결과를 한눈에 비교할 수 있는 후보 목록으로 정리해 줍니다.',
+            s1Title: '타 채널 후속편 탐지와 로컬 차분 비교 (Local Diff)',
+            s1Body: '여러 채널에 나뉘어 올라오는 후속편을 찾으려면 채널 이름에만 의존하지 않아야 합니다. 검색 결과는 핵심 작품명으로 먼저 걸러진 뒤 시즌 번호, 후속작 표현, 제목 일치도, 업로드 시점을 기준으로 점수를 매겨 다른 채널 영상이라도 같은 시리즈로 묶어 줍니다. 스캔이 끝날 때마다 영상 ID를 브라우저 LocalStorage에 저장해 두고, 이전에 없던 새 영상만 NEW 배지로 표시해 중복 확인을 줄여 줍니다.',
+            s2Title: 'AI 숏드라마·애니 정주행 시 낚시 영상 피하는 법',
+            s2Body: '제목에 “최신”, “풀버전”, “대결말”이 적혀 있어도 실제로는 예고편이나 짜깁기, 재업로드 영상일 수 있습니다. 시청 전 업로드 날짜, 채널명, 재생 시간, 썸네일 중복 여부를 꼭 확인하세요. 엉뚱한 영상이 섞이면 숨기기(차단) 버튼으로 제외하고, 원본 영상은 기준점으로 남겨 두면 편리합니다. 이 도구는 공개 정보 검색과 정렬을 도울 뿐 공식 방영일을 보증하지는 않습니다.',
+            faqTitle: '자주 묻는 질문 (FAQ)',
+            faqs: [
+                ['다른 채널에 올라온 후속편도 어떻게 찾아낼 수 있나요?', '채널명만 비교하지 않고 핵심 작품명, 시즌/회차 표기, 후속편 키워드, 제목 유사도를 함께 분석합니다. 공개 제목에 작품 단서가 남아 있다면 다른 채널에 올라온 영상도 같은 시리즈 후보로 묶이며, 클릭해 직접 확인하실 수 있습니다.'],
+                ['가짜 속편이나 예고편, 어그로 편집 영상은 어떻게 걸러내나요?', '명확한 시즌·회차 번호, 후속작 표현, 최신 업로드 순서를 우선 정렬하며 카드마다 채널명, 재생 시간, 썸네일, 원본 링크를 함께 보여 줍니다. 공개 제목만으로는 진위를 100% 장담할 수 없으므로 재생 시간과 채널을 확인하시고, 무관한 영상은 숨기기로 차단해 주세요.'],
+                ['추적할 수 있는 작품 수에 제한이 있나요? 많이 등록하면 느려지나요?', '데이터는 브라우저 LocalStorage에 저장되며 화면이 바뀔 때 필요한 카드만 렌더링하므로 수십 편을 등록해도 원활하게 쓸 수 있습니다. 기록이 크게 쌓이면 다 본 시리즈나 불필요한 링크를 가끔 정리해 주시면 더욱 쾌적합니다.']
+            ]
+        },
+        toolIntro: {
+            title: 'YouTube 후속편·새 시즌 추적기 | 애니 2기·숏드라마 속편·소설 리뷰 업데이트 찾기',
+            meta: '운영: GugoPro | 도구 사용 방법, 데이터 출처, 개인정보 보호 방식 및 이용 안내를 제공합니다.',
+            introHtml: '<strong>YouTube 후속편·새 시즌 추적기(GugoPro)</strong>는 설치나 회원가입 없이 바로 사용할 수 있는 무료 웹 도구입니다. 숏드라마, 애니메이션, AI 연재물, 소설 요약 및 시리즈 장편 영상의 후속 업데이트를 손쉽게 추적할 수 있습니다. 영상이 여러 채널에 흩어져 있거나 “시즌 2”, “S2”, “속편”, “결말” 등으로 제목 형식이 달라 홈 피드에서 놓치기 쉬울 때, 영상 링크 하나만 붙여 넣어 나만의 추적 목록을 만들어 보세요.',
+            sections: [
+                {
+                    h3: '어떤 불편을 해결해 주나요?',
+                    p: '등장인물이나 썸네일은 기억나는데 정확한 제목이 가물가물하거나, 시즌 1을 다 보고 나서 다른 채널에 올라온 시즌 2를 뒤늦게 발견하는 경우가 많습니다. 이 도구는 공개 영상 제목에서 핵심 작품명을 추출한 뒤 시즌·회차·후속편 검색 의도를 결합해 후보 영상을 한곳에 모아 줍니다.'
+                },
+                {
+                    h3: '사용 방법',
+                    ol: [
+                        ['영상 링크 붙여넣기: ', 'YouTube 일반 링크, youtu.be, Shorts, 임베드 URL은 물론 작품명 키워드도 바로 입력할 수 있습니다.'],
+                        ['분석 후 목록에 등록: ', '자동 추출된 작품명과 채널을 확인하고 필요하면 핵심 키워드를 다듬은 뒤 목록에 추가하세요.'],
+                        ['한 번에 전체 후속편 스캔: ', '시즌 번호, 후속작 키워드, 제목 유사도, 업로드 시간을 바탕으로 채널을 넘나드는 후보를 정리합니다.'],
+                        ['새 영상 확인 후 시청: ', '처음 발견된 영상에는 “🔥 NEW” 배지가 붙습니다. 카드를 누르면 바로 YouTube로 이동하며, PC에서는 마우스를 올려 미리 볼 수 있습니다.']
+                    ]
+                },
+                {
+                    h3: '로컬 차분 기억과 개인정보 보호 (Local Diff)',
+                    p: '추적 목록, 시청 완료 ID, 스캔 스냅샷은 모두 현재 브라우저의 LocalStorage에만 저장됩니다. 계정 생성이나 API 키 입력이 전혀 필요 없으며, 기기 간 자동 동기화는 지원하지 않으므로 브라우저 데이터를 지우면 목록이 초기화됩니다. 이 도구는 공개 메타데이터와 링크만 정리하며 영상 파일을 다운로드하거나 저장하지 않습니다.'
+                },
+                {
+                    h3: '이런 분께 추천합니다',
+                    ul: [
+                        '애니메이션 시즌 2·시즌 3 및 최신 회차 업로드 여부를 빠르게 확인하고 싶을 때.',
+                        '여러 채널에 나뉜 숏드라마 후속편, 합본, 결말 영상을 한데 모아 보고 싶을 때.',
+                        '연재가 끊겼던 소설 리뷰·스토리 요약 시리즈의 다음 편을 찾을 때.',
+                        'AI 숏드라마와 연재형 시리즈를 시즌·회차별로 깔끔하게 관리하고 싶을 때.',
+                        '모바일에서 나만의 정주행 리스트를 만들고 터치 한 번으로 새 영상을 스캔할 때.'
+                    ]
+                },
+                {
+                    h3: '이용 전 참고 사항',
+                    p: '검색 결과는 공개 엔드포인트와 공개 영상 정보에 기반하므로 제목 형식, 재업로드, 예고편, 편집본, 네트워크 상태의 영향을 받을 수 있습니다. “완결”, “최신”, “풀버전” 표기가 있더라도 채널명, 업로드 일자, 재생 시간, 내용을 직접 확인해 주세요. 본 도구는 독립적인 보조 도구이며 YouTube 공식 추천이나 방영 일정을 보증하지 않습니다.'
+                },
+                {
+                    h3: '모바일·태블릿 최적화 경험',
+                    p: '스마트폰과 태블릿 화면에서도 추적 목록을 컴팩트한 태그 형태로 편하게 넘겨 볼 수 있으며, 입력창과 버튼 간격을 터치하기 좋게 설계했습니다. 모바일에서는 썸네일을 눌러 바로 YouTube로 이동할 수 있고, 긴 목록에서도 플로팅 ‘맨 위로’와 ‘접기’ 버튼으로 빠르게 이동할 수 있습니다.'
+                },
+                {
+                    h3: '진짜 후속편인지 확인하는 요령',
+                    p: '각 카드에는 썸네일, 재생 시간, 채널명, 게시 시점, 작품명, 시즌·회차 배지가 표시됩니다. “🔥 NEW”는 현재 브라우저 기록에 처음 등장한 후보라는 뜻이며 공식 속편 인증이 아닙니다. 회차 연속성, 원작 채널 여부, 재생 시간을 비교한 뒤 예고편이나 무관한 영상은 ‘× 숨기기’로 차단해 두세요.'
+                }
+            ],
+            keywordsLabel: '추천 활용 분야: ',
+            keywordsBody: '무설치 YouTube 후속편 추적기로 애니메이션 2기 업데이트, 숏드라마 결말·합본, 소설 리뷰 후속편, 타 채널 분편 정리를 간편하게 해결하세요. 공개 정보와 링크만 정리하므로 영상 출처와 저작권 상태는 YouTube에서 직접 확인하시기 바랍니다.',
+            copyrightLabel: '외부 플랫폼 및 저작권 고지: ',
+            copyrightBody: '본 도구는 공개된 YouTube 영상 정보의 검색·정리·링크 연결만 제공하며 미디어 파일을 다운로드하거나 저장하지 않습니다. 모든 영상, 썸네일, 채널 및 상표의 권리는 YouTube와 각 원저작자에게 있으며, 이용자는 YouTube 서비스 약관과 관련 법령을 준수해야 합니다.'
+        },
+        trademarkDisclaimer: 'GugoPro는 독립적인 소프트웨어 개발 프로젝트이며 Google LLC, YouTube, Amazon.com, Inc. 또는 GoPro, Inc.와 어떠한 제휴, 공식 승인, 후원 또는 보증 관계도 없습니다. 본 사이트에 언급된 모든 상표와 브랜드 이름은 각 법적 소유자에게 귀속됩니다.'
+    },
+    'es': {
+        featured: {
+            sectionAria: 'Artículo destacado en profundidad',
+            badge: 'Algoritmo · Limpieza NLP',
+            readTime: '28 min de lectura',
+            title: 'Guía 2026 del algoritmo de YouTube y búsqueda de series: cómo evitar que se pierdan secuelas usando limpieza NLP y comparación local',
+            desc: 'Analizamos los cuellos de botella de generación de candidatos y ranking en el sistema de recomendación de dos torres de YouTube, junto con el análisis oEmbed sin API Key, limpieza por regex en seis pasos y Local Diff para multiplicar por 5 la precisión.',
+            companionLabel: '🛠️ Herramienta asociada:',
+            companionBadge: 'Ir al rastreador de secuelas',
+            cta: 'Leer artículo completo →'
+        },
+        deepGuide: {
+            title: 'Cómo rastrear secuelas en YouTube: flujo completo de la Temporada 2 al gran final',
+            intro: 'Al seguir dramas cortos, anime o resúmenes de novelas en YouTube, el problema no es la falta de videos, sino que una misma historia aparece repartida en distintos canales y con formatos diferentes (“Temporada 2”, “T2”, “S2”, “Secuela” o “Final”). Esta herramienta limpia el título original para extraer el nombre clave y lo combina con búsquedas de temporadas, capítulos y secuelas, organizando los resultados públicos en una lista clara para que verifiques cada entrega.',
+            s1Title: 'Detección entre canales y comparación local (Local Diff)',
+            s1Body: 'Para detectar continuaciones subidas en otros canales, no basta con seguir un solo canal. Los resultados se filtran por el título principal y se ordenan según temporada explícita, palabras de secuela, coincidencia de título y fecha de publicación. Después de cada escaneo, los ID de los videos se guardan en el LocalStorage del navegador y solo las novedades reales se marcan como NUEVO, reduciendo revisiones repetitivas.',
+            s2Title: 'Cómo evitar falsas secuelas en dramas cortos y anime',
+            s2Body: 'Que un título diga “Nuevo”, “Completo” o “Final” no garantiza que sea un capítulo inédito. Revisa siempre la fecha de subida, el canal, la duración y la miniatura para descartar tráilers, recopilaciones o resubidas. Si aparece un resultado irrelevante, ocúltalo con el botón de bloqueo y conserva tu video original como referencia. Esta herramienta organiza datos públicos y no garantiza fechas oficiales de estreno.',
+            faqTitle: 'Preguntas frecuentes (FAQ)',
+            faqs: [
+                ['¿Por qué puede encontrar secuelas subidas en canales diferentes?', 'Porque no compara únicamente el nombre del canal: combina el título principal, marcadores de temporada o capítulo, términos de secuela y similitud del título. Mientras el título público conserve suficientes pistas, los videos de otros canales pueden agruparse en la misma serie para que los revises.'],
+                ['¿Cómo evita falsos positivos de tráilers, clickbait o resúmenes editados?', 'El sistema da prioridad a temporadas y capítulos explícitos, palabras de secuela y fecha reciente, mostrando siempre canal, duración, miniatura y enlace original. Como los títulos públicos pueden ser engañosos, revisa duración y canal antes de verlo y usa “Ocultar” para bloquear los falsos resultados.'],
+                ['¿Hay un límite de series en la lista? ¿Se vuelve lenta con muchas series?', 'Toda tu lista se guarda en el LocalStorage del navegador y la página solo renderiza las tarjetas activas cuando es necesario, por lo que seguir decenas de series funciona con fluidez. Si acumulas mucho historial, eliminar series terminadas o enlaces ocultos ayuda a mantener los escaneos rápidos.']
+            ]
+        },
+        toolIntro: {
+            title: 'Rastreador de Secuelas de YouTube | Encuentra Temporada 2, Dramas Cortos y Resúmenes',
+            meta: 'Mantenido por GugoPro | Guía de uso, fuentes de datos, privacidad y consideraciones importantes.',
+            introHtml: '<strong>Rastreador de Secuelas de YouTube (GugoPro)</strong> es una herramienta web gratuita, sin instalación ni registro, pensada para seguir dramas cortos, anime, series con IA, resúmenes de novelas y listas largas en YouTube. Cuando una nueva temporada se publica en otro canal bajo nombres distintos como “Temporada 2”, “S2”, “Secuela” o “Final”, el inicio de YouTube suele pasarla por alto. Solo pega el enlace de un capítulo para armar tu lista y buscar novedades en un clic.',
+            sections: [
+                {
+                    h3: '¿Qué problema resuelve esta herramienta?',
+                    p: 'Muchos espectadores recuerdan a un personaje o la miniatura pero olvidan el título exacto, o terminan la Temporada 1 sin enterarse de que la Temporada 2 ya salió en otro canal. El rastreador limpia los títulos públicos para extraer el nombre principal y reúne en un solo lugar las posibles continuaciones ordenadas por temporada, capítulo y fecha.'
+                },
+                {
+                    h3: 'Cómo usar el Rastreador de Secuelas',
+                    ol: [
+                        ['Pega el enlace de un video: ', 'Acepta enlaces de YouTube watch, youtu.be, Shorts o embed, o escribe directamente el nombre de la serie.'],
+                        ['Analiza y añade a tu lista: ', 'Comprueba el título detectado y el canal; si hace falta, ajusta el nombre clave antes de seguirla.'],
+                        ['Escanea todas las secuelas en un clic: ', 'La herramienta agrupa resultados de distintos canales según temporada, capítulos, similitud de título y fecha.'],
+                        ['Detecta novedades y mira el video: ', 'Los estrenos no vistos llevan la etiqueta “🔥 NUEVO”. Toca cualquier tarjeta para abrirla en YouTube o pasa el cursor en computadora para previsualizar.']
+                    ]
+                },
+                {
+                    h3: 'Memoria local y privacidad (Local Diff)',
+                    p: 'Tu lista de seguimiento, los videos vistos y las capturas de escaneo se guardan únicamente en el LocalStorage de tu navegador, sin cuentas ni API Keys. Al ser local, la lista no se sincroniza entre dispositivos y se borra si limpias los datos del navegador. Esta herramienta solo indexa metadatos públicos y enlaces; nunca descarga ni aloja archivos de YouTube.'
+                },
+                {
+                    h3: 'Casos de uso más comunes',
+                    ul: [
+                        'Buscar la Temporada 2, Temporada 3 o nuevos capítulos de anime.',
+                        'Seguir secuelas, recopilaciones y finales de dramas cortos en distintos canales.',
+                        'Retomar resúmenes de novelas y series narradas tras una pausa.',
+                        'Organizar dramas cortos con IA y series por entregas en un solo panel.',
+                        'Llevar una lista cómoda en el celular para revisar novedades con un toque.'
+                    ]
+                },
+                {
+                    h3: 'Antes de empezar, ten en cuenta',
+                    p: 'Los resultados provienen de nodos y metadatos públicos, por lo que pueden variar según el formato de los títulos, resubidas, tráilers, recortes o la conexión. Ante etiquetas como “Completo” o “Final”, verifica siempre el canal, la duración, la fecha y la miniatura. Esta es una herramienta independiente de apoyo y no representa una recomendación oficial de YouTube.'
+                },
+                {
+                    h3: 'Experiencia táctil en móvil y tablet',
+                    p: 'La interfaz se adapta a pantallas pequeñas con etiquetas compactas y botones fáciles de pulsar con una mano. En móvil basta tocar la miniatura para ir directo a YouTube, mientras que los botones flotantes para volver arriba o contraer una serie agilizan la navegación en listas largas.'
+                },
+                {
+                    h3: '¿Cómo saber si un resultado es una secuela real?',
+                    p: 'Cada tarjeta muestra miniatura, duración, canal, fecha de publicación, título clave y etiquetas de temporada o capítulo. La marca “🔥 NUEVO” indica que el video no estaba en tu historial local, no una verificación oficial. Compara el número de temporada o capítulo, el creador y la duración, y pulsa “Ocultar” para bloquear tráilers o clips ajenos.'
+                }
+            ],
+            keywordsLabel: 'Ideal para: ',
+            keywordsBody: 'Rastreador de secuelas de YouTube sin instalación para seguir Temporada 2 de anime, finales de dramas cortos, resúmenes de historias y episodios repartidos entre canales. Solo organiza enlaces e información pública; confirma siempre la fuente, la fecha y los derechos en YouTube.',
+            copyrightLabel: 'Aviso de terceros y derechos de autor: ',
+            copyrightBody: 'Esta herramienta solo busca, organiza y enlaza metadatos públicos de YouTube; no descarga ni almacena archivos de video o audio. Todos los videos, miniaturas, canales y marcas pertenecen a YouTube y a sus creadores originales. Los usuarios deben respetar los Términos del Servicio de YouTube y las leyes locales.'
+        },
+        trademarkDisclaimer: 'GugoPro es un proyecto independiente de desarrollo de software y no está afiliado, autorizado, patrocinado ni respaldado por Google LLC, YouTube, Amazon.com, Inc. ni GoPro, Inc. Todas las marcas comerciales y nombres comerciales mencionados pertenecen a sus respectivos propietarios.'
+    },
+    'vi': {
+        featured: {
+            sectionAria: 'Bài viết chuyên sâu nổi bật',
+            badge: 'Thuật toán đề xuất · Lọc nhiễu NLP',
+            readTime: 'Đọc khoảng 28 phút',
+            title: 'Cẩm nang Thuật toán YouTube & Tìm kiếm Phim dài tập 2026: Khắc phục bỏ sót đề xuất bằng lọc nhiễu NLP và đối chiếu cục bộ xuyên kênh',
+            desc: 'Phân tích nút thắt tạo ứng viên và xếp hạng trong hệ thống gợi ý hai tháp của YouTube. Hướng dẫn phân tích oEmbed không cần API Key, lọc nhiễu Regex 6 bước, Local Diff lưu cục bộ và cách tăng tỷ lệ tín hiệu/nhiễu (SNR) lên 5 lần.',
+            companionLabel: '🛠️ Công cụ đi kèm:',
+            companionBadge: 'Mở trình theo dõi phần mới',
+            cta: 'Đọc toàn bộ bài viết →'
+        },
+        deepGuide: {
+            title: 'Cách theo dõi phần tiếp theo trên YouTube: Từ Phần 2 đến tập cuối không bỏ sót',
+            intro: 'Khi xem phim ngắn, anime hay review truyện trên YouTube, điều khó nhất không phải là tìm video mà là cùng một bộ phim bị chia sang nhiều kênh khác nhau với đủ kiểu đặt tiêu đề (“Phần 2”, “Season 2”, “S2”, “Tập cuối”, “Trọn bộ”). Công cụ này sẽ làm sạch tiêu đề video gốc để trích xuất tên phim cốt lõi, rồi kết hợp các từ khóa phần mới, số tập và hậu truyện để gom kết quả công khai thành danh sách gọn gàng giúp bạn dễ tự kiểm chứng.',
+            s1Title: 'Bắt phần mới xuyên kênh & đối chiếu cục bộ (Local Diff)',
+            s1Body: 'Để không bỏ lỡ các bản đăng ở kênh khác, không nên chỉ dựa vào tên kênh. Kết quả tìm kiếm được lọc theo tên phim gốc rồi chấm điểm dựa trên số phần, từ khóa phần tiếp theo, độ khớp tiêu đề và thời gian đăng; nhờ vậy video từ nhiều kênh vẫn được gom chung một bộ. Sau mỗi lần quét, ID video được lưu vào LocalStorage của trình duyệt để lần sau chỉ gắn nhãn MỚI cho video chưa từng xuất hiện.',
+            s2Title: 'Mẹo tránh video giả, trailer và cắt ghép khi cày phim ngắn & anime',
+            s2Body: 'Thấy tiêu đề ghi “Mới nhất”, “Bản đầy đủ” hay “Tập cuối” chưa chắc đã là tập chính thức mới ra. Hãy kiểm tra ngày đăng, tên kênh, thời lượng và ảnh thu nhỏ để tránh trailer, video cắt ghép hoặc đăng lại. Nếu gặp video lạc đề, bạn chỉ cần bấm “Ẩn video” để đưa vào danh sách chặn và giữ lại tập gốc để đối chiếu. Công cụ chỉ tổng hợp thông tin công khai, không cam kết lịch phát sóng chính thức.',
+            faqTitle: 'Câu hỏi thường gặp (FAQ)',
+            faqs: [
+                ['Vì sao công cụ vẫn tìm ra phần mới dù đăng ở kênh YouTube khác?', 'Công cụ không chỉ đối chiếu tên kênh mà kết hợp tên phim cốt lõi, dấu hiệu số phần/số tập, từ khóa hậu truyện và mức độ tương đồng tiêu đề. Chỉ cần tiêu đề công khai giữ lại đủ tên phim, video ở kênh khác vẫn được gom vào cùng nhóm để bạn mở kiểm tra.'],
+                ['Làm sao hạn chế nhầm trailer, video câu view hoặc bản cắt ghép?', 'Hệ thống ưu tiên sắp xếp theo số phần, số tập rõ ràng, từ khóa phần mới và thời gian đăng mới nhất, đồng thời hiển thị rõ tên kênh, thời lượng và ảnh thu nhỏ trên từng thẻ. Bạn vẫn nên kiểm tra thời lượng và kênh trước khi xem, và bấm “Ẩn video” để loại bỏ kết quả sai.'],
+                ['Danh sách theo dõi có giới hạn số phim không? Lưu nhiều có bị lag không?', 'Dữ liệu được lưu trong LocalStorage của trình duyệt và trang chỉ hiển thị các thẻ cần thiết khi cập nhật, nên theo dõi vài chục bộ vẫn mượt mà. Nếu lịch sử tích lũy quá nhiều, bạn nên xóa bớt các bộ đã xem xong hoặc link lỗi để quét nhanh hơn.']
+            ]
+        },
+        toolIntro: {
+            title: 'Công Cụ Theo Dõi Phần Mới YouTube | Tìm Anime Phần 2, Phim Ngắn & Review Truyện',
+            meta: 'Duy trì bởi GugoPro | Hướng dẫn sử dụng, nguồn dữ liệu, quyền riêng tư và lưu ý quan trọng.',
+            introHtml: '<strong>Công cụ Theo dõi Phần mới YouTube (GugoPro)</strong> là ứng dụng web miễn phí, không cần cài đặt hay đăng ký tài khoản, giúp bạn theo dõi cập nhật của phim ngắn, anime, series AI, review tiểu thuyết và video nhiều phần trên YouTube. Khi các tập mới nằm rải rác ở nhiều kênh dưới nhiều cách đặt tên khác nhau khiến trang chủ YouTube dễ bỏ sót, bạn chỉ cần dán link 1 tập bất kỳ để tạo danh sách theo dõi riêng và quét phần mới chỉ với một cú chạm.',
+            sections: [
+                {
+                    h3: 'Công cụ này giải quyết vấn đề gì?',
+                    p: 'Nhiều khán giả nhớ nhân vật hoặc ảnh bìa nhưng quên tên phim đầy đủ, hoặc xem hết Phần 1 mà không biết Phần 2 đã lên sóng ở một kênh khác. Công cụ tự động làm sạch tiêu đề công khai để tách tên phim, rồi tìm kiếm các phần tiếp theo, số tập và tập cuối, gom toàn bộ ứng viên về một màn hình để bạn đỡ mất công tìm thủ công.'
+                },
+                {
+                    h3: 'Cách sử dụng công cụ',
+                    ol: [
+                        ['Dán đường dẫn video: ', 'Hỗ trợ link YouTube watch, youtu.be, Shorts, embed hoặc nhập trực tiếp tên phim cần tìm.'],
+                        ['Phân tích & thêm theo dõi: ', 'Kiểm tra tên phim và tên kênh vừa nhận diện, chỉnh lại từ khóa nếu cần rồi bấm theo dõi.'],
+                        ['Quét tất cả phần mới chỉ 1 chạm: ', 'Hệ thống tự tổng hợp các tập mới xuyên kênh theo số phần, số tập, độ khớp tiêu đề và ngày đăng.'],
+                        ['Nhận diện tập mới & xem ngay: ', 'Video mới phát hiện có nhãn “🔥 MỚI”. Nhấn vào thẻ để mở trực tiếp trên YouTube, hoặc di chuột trên máy tính để xem trước.']
+                    ]
+                },
+                {
+                    h3: 'Bộ nhớ đối chiếu cục bộ & bảo vệ quyền riêng tư (Local Diff)',
+                    p: 'Danh sách theo dõi, ID video đã xem và bản chụp lịch sử được lưu hoàn toàn trong LocalStorage trên trình duyệt hiện tại—không cần tạo tài khoản hay nhập API Key. Dữ liệu không tự đồng bộ sang thiết bị khác và sẽ mất nếu bạn xóa dữ liệu trình duyệt. Công cụ chỉ tổng hợp thông tin và liên kết công khai, tuyệt đối không tải xuống hay lưu trữ tệp video YouTube.'
+                },
+                {
+                    h3: 'Phù hợp cho những nhu cầu nào?',
+                    ul: [
+                        'Theo dõi Anime Phần 2, Phần 3 và các tập mới phát hành.',
+                        'Cập nhật phần tiếp theo, bản full và tập cuối của phim ngắn trên nhiều kênh.',
+                        'Tìm tập nối tiếp của các kênh review truyện, thuyết minh phim bị gián đoạn.',
+                        'Sắp xếp phim ngắn AI và series nhiều tập theo từng phần, từng tập rõ ràng.',
+                        'Tạo danh sách cày phim gọn nhẹ ngay trên điện thoại để quét nhanh mỗi ngày.'
+                    ]
+                },
+                {
+                    h3: 'Lưu ý trước khi sử dụng',
+                    p: 'Kết quả tìm kiếm dựa trên dữ liệu công khai nên có thể chịu ảnh hưởng bởi cách đặt tiêu đề, kênh re-up, trailer, video cắt ghép hoặc tình trạng mạng. Khi thấy chữ “Full”, “Mới nhất” hay “Tập cuối”, hãy tự kiểm tra tên kênh, ngày đăng, thời lượng và nội dung. Đây là công cụ hỗ trợ độc lập, không phải đề xuất chính thức từ YouTube.'
+                },
+                {
+                    h3: 'Tối ưu cho điện thoại & thao tác cảm ứng',
+                    p: 'Giao diện tự thu gọn gọn gàng trên màn hình điện thoại và máy tính bảng với các thẻ dễ cuộn và nút bấm vừa tay. Trên điện thoại, chạm trực tiếp vào ảnh thu nhỏ để mở YouTube; khi xem danh sách dài, nút nổi “Lên đầu trang” và nút thu gọn nhanh giúp thao tác rất tiện lợi.'
+                },
+                {
+                    h3: 'Làm sao nhận biết đâu là phần tiếp theo thật sự?',
+                    p: 'Mỗi thẻ hiển thị ảnh thu nhỏ, thời lượng, kênh đăng, thời gian phát hành, tên phim và nhãn phần/tập. Nhãn “🔥 MỚI” chỉ cho biết video chưa từng xuất hiện trong lịch sử trình duyệt của bạn, không đồng nghĩa xác thực chính chủ. Hãy đối chiếu số phần/số tập, tên kênh và thời lượng, đồng thời bấm “× Ẩn video” để chặn trailer hoặc clip không liên quan.'
+                }
+            ],
+            keywordsLabel: 'Ứng dụng nổi bật: ',
+            keywordsBody: 'Công cụ theo dõi phần mới YouTube không cần cài đặt, tiện lợi để kiểm tra Anime Phần 2, tập cuối phim ngắn, tập tiếp theo của review truyện và tổng hợp nhiều tập xuyên kênh. Công cụ chỉ sắp xếp liên kết công khai; vui lòng tự kiểm tra nguồn video và bản quyền trên YouTube.',
+            copyrightLabel: 'Thông báo bên thứ ba & bản quyền: ',
+            copyrightBody: 'Công cụ chỉ hỗ trợ tìm kiếm, sắp xếp thông tin và liên kết công khai trên YouTube; không tải xuống hay lưu trữ tệp video/âm thanh. Quyền sở hữu video, ảnh thu nhỏ, kênh và nhãn hiệu thuộc về YouTube và các nhà sáng tạo gốc. Người dùng cần tuân thủ Điều khoản dịch vụ của YouTube và pháp luật hiện hành.'
+        },
+        trademarkDisclaimer: 'GugoPro là dự án phần mềm độc lập và không có bất kỳ mối liên kết, ủy quyền chính thức, tài trợ hay bảo chứng nào với Google LLC, YouTube, Amazon.com, Inc. hoặc GoPro, Inc. Mọi nhãn hiệu và tên thương mại được nhắc đến đều thuộc quyền sở hữu của chủ sở hữu tương ứng.'
+    },
+    'id': {
+        featured: {
+            sectionAria: 'Artikel Mendalam Pilihan',
+            badge: 'Algoritma Rekomendasi · Pembersihan NLP',
+            readTime: 'Waktu baca 28 menit',
+            title: 'Panduan Algoritma YouTube & Pencarian Serial 2026: Cara Mengatasi Rekomendasi Terlewat dengan Pembersihan Judul NLP dan Local Diff Lintas Channel',
+            desc: 'Mengupas hambatan pembuatan kandidat dan pemeringkatan pada sistem rekomendasi two-tower YouTube. Membahas parsing oEmbed tanpa API Key, pembersihan regex enam tahap, penyimpanan lokal Local Diff, dan peningkatan rasio sinyal (SNR) hingga 5×.',
+            companionLabel: '🛠️ Alat Pendamping:',
+            companionBadge: 'Buka Pelacak Sekuel',
+            cta: 'Baca artikel lengkap →'
+        },
+        deepGuide: {
+            title: 'Cara Melacak Sekuel YouTube: Alur Praktis dari Musim 2 hingga Episode Tamat',
+            intro: 'Saat mengikuti drama pendek, anime, atau alur cerita film di YouTube, kendala utamanya bukan kurangnya video, melainkan satu cerita tersebar di banyak channel dengan format judul berbeda (“Musim 2”, “Season 2”, “S2”, “Part 2”, atau “Tamat”). Alat ini membersihkan judul video sumber untuk mengambil judul inti, lalu memadukannya dengan pencarian musim, episode, dan sekuel agar hasil publik tersusun rapi dan mudah Anda periksa.',
+            s1Title: 'Deteksi Sekuel Lintas Channel & Local Diff',
+            s1Body: 'Mencari kelanjutan yang diunggah channel lain tidak bisa hanya mengandalkan nama channel. Hasil pencarian disaring berdasarkan judul inti lalu diberi peringkat menurut nomor musim, kata sekuel, kecocokan judul, dan waktu unggah—sehingga unggahan dari channel berbeda tetap tergabung dalam satu serial. Setiap selesai memindai, ID video disimpan di LocalStorage browser agar pemindaian berikutnya hanya menandai rilisan baru sebagai BARU.',
+            s2Title: 'Tips Menghindari Sekuel Palsu pada Drama Pendek & Anime',
+            s2Body: 'Label seperti “Terbaru”, “Full”, atau “Tamat” belum tentu berarti episode baru yang asli. Selalu cek tanggal unggah, nama channel, durasi video, dan thumbnail agar tidak tertipu trailer, potongan ulang, atau re-upload. Jika muncul video tidak relevan, klik “Sembunyikan” untuk memblokirnya sambil tetap menyimpan video sumber sebagai acuan. Alat ini menyusun data publik dan tidak menjamin jadwal rilis resmi.',
+            faqTitle: 'Pertanyaan yang Sering Diajukan (FAQ)',
+            faqs: [
+                ['Mengapa sekuel yang diunggah di channel berbeda tetap bisa ditemukan?', 'Alat ini tidak hanya mencocokkan nama channel, tetapi menggabungkan kata kunci judul inti, tanda musim/episode, kata sekuel, dan kemiripan judul. Selama judul publik masih memuat identitas serial yang cukup, unggahan dari channel lain bisa dikelompokkan dalam serial yang sama untuk Anda cek.'],
+                ['Bagaimana cara menghindari trailer, clickbait, atau video editan palsu?', 'Sistem memprioritaskan nomor musim dan episode yang jelas, penanda sekuel, serta waktu unggah terbaru, sekaligus menampilkan channel, durasi, thumbnail, dan tautan asli di setiap kartu. Karena judul publik bisa menipu, pastikan mengecek durasi dan channel lalu gunakan tombol “Sembunyikan” untuk memblokir hasil keliru.'],
+                ['Apakah ada batas jumlah serial yang bisa diikuti? Apakah web jadi lambat?', 'Daftar Anda disimpan di LocalStorage browser dan halaman hanya merender kartu aktif saat diperbarui, sehingga mengikuti puluhan serial tetap ringan. Jika riwayat makin banyak, hapus serial yang sudah tamat atau tautan yang tidak perlu agar pemindaian tetap cepat.']
+            ]
+        },
+        toolIntro: {
+            title: 'Pelacak Sekuel & Musim Baru YouTube | Cari Musim 2, Drama Pendek & Alur Cerita Terbaru',
+            meta: 'Dikelola oleh GugoPro | Penjelasan alur kerja, sumber data, privasi, dan catatan penggunaan.',
+            introHtml: '<strong>Pelacak Sekuel &amp; Musim Baru YouTube (GugoPro)</strong> adalah alat web gratis tanpa instalasi dan tanpa login untuk membantu Anda mengikuti drama pendek, anime, serial AI, alur cerita novel, dan video berseri di YouTube. Ketika musim baru muncul di channel lain dengan judul beragam seperti “Season 2”, “S2”, “Sekuel”, atau “Tamat” sehingga terlewat di beranda, cukup tempel satu tautan episode untuk membangun daftar pantau pribadi dan memindai update terbaru dalam sekali klik.',
+            sections: [
+                {
+                    h3: 'Masalah apa yang diselesaikan alat ini?',
+                    p: 'Banyak penonton ingat tokoh atau thumbnail tetapi lupa judul lengkapnya, atau selesai menonton Musim 1 tanpa sadar Musim 2 sudah tayang di channel lain. Pelacak ini merapikan judul video publik untuk mengekstrak nama serial inti, lalu mengumpulkan kandidat musim dan episode lanjutan di satu tempat agar Anda tak perlu mencari manual berulang kali.'
+                },
+                {
+                    h3: 'Cara menggunakan Pelacak Sekuel YouTube',
+                    ol: [
+                        ['Tempel tautan video: ', 'Mendukung tautan YouTube watch, youtu.be, Shorts, embed, atau ketik langsung judul serialnya.'],
+                        ['Analisis & ikuti: ', 'Periksa judul inti dan channel yang terdeteksi, ubah kata kunci bila perlu, lalu tambahkan ke daftar ikuti.'],
+                        ['Pindai semua sekuel dalam satu klik: ', 'Sistem menyusun kandidat lintas channel berdasarkan musim, episode, kemiripan judul, dan tanggal unggah.'],
+                        ['Cek rilisan baru & tonton: ', 'Video yang belum pernah muncul akan diberi label “🔥 BARU”. Ketuk kartu untuk membuka YouTube, atau arahkan kursor di komputer untuk pratinjau.']
+                    ]
+                },
+                {
+                    h3: 'Memori Lokal & Desain Privasi (Local Diff)',
+                    p: 'Daftar ikuti, ID video yang sudah ditonton, dan riwayat pindai tersimpan sepenuhnya di LocalStorage browser Anda—tanpa akun dan tanpa API Key. Karena tersimpan lokal, daftar tidak otomatis tersinkron ke perangkat lain dan akan hilang bila data browser dibersihkan. Alat ini hanya mengindeks metadata dan tautan publik, tidak pernah mengunduh atau menyimpan file video YouTube.'
+                },
+                {
+                    h3: 'Cocok Digunakan Untuk',
+                    ul: [
+                        'Mencari update Anime Musim 2, Musim 3, dan episode terbaru.',
+                        'Mengikuti sekuel drama pendek, kompilasi lengkap, dan episode tamat lintas channel.',
+                        'Melacak kelanjutan video alur cerita dan review novel yang sempat berhenti tayang.',
+                        'Merapikan drama pendek AI dan serial bersambung berdasarkan musim dan episode.',
+                        'Membuat daftar tontonan praktis di HP untuk pemindaian cepat setiap hari.'
+                    ]
+                },
+                {
+                    h3: 'Perlu Diperhatikan Sebelum Menggunakan',
+                    p: 'Hasil pencarian berasal dari titik akhir dan metadata publik sehingga dapat dipengaruhi format judul, re-upload, trailer, potongan klip, atau kondisi jaringan. Saat melihat label “Full”, “Terbaru”, atau “Tamat”, tetap periksa channel, tanggal unggah, durasi, dan isi video. Ini adalah alat bantu independen, bukan rekomendasi resmi YouTube.'
+                },
+                {
+                    h3: 'Nyaman di HP dan Tablet',
+                    p: 'Tampilan otomatis menyesuaikan layar kecil dengan tag serial yang ringkas dan tombol ramah sentuhan. Di ponsel, cukup ketuk thumbnail untuk langsung membuka YouTube, sementara tombol melayang “Ke atas” dan “Lipat” memudahkan navigasi pada daftar episode yang panjang.'
+                },
+                {
+                    h3: 'Cara Memastikan Hasil Adalah Sekuel Asli',
+                    p: 'Setiap kartu menampilkan thumbnail, durasi, channel, waktu unggah, judul inti, serta label musim dan episode. Label “🔥 BARU” berarti video belum ada di riwayat lokal browser Anda, bukan verifikasi resmi. Bandingkan nomor musim/episode, pembuat konten, dan durasi, lalu klik “× Sembunyikan” untuk memblokir trailer atau video tak terkait.'
+                }
+            ],
+            keywordsLabel: 'Cocok untuk: ',
+            keywordsBody: 'Pelacak sekuel YouTube tanpa instalasi untuk memantau update Anime Musim 2, episode tamat drama pendek, kelanjutan alur cerita, serta merapikan episode lintas channel. Alat ini hanya menyusun tautan dan info publik; pastikan selalu memeriksa sumber video dan hak cipta di YouTube.',
+            copyrightLabel: 'Pemberitahuan Pihak Ketiga & Hak Cipta: ',
+            copyrightBody: 'Alat ini hanya membantu pencarian, pengelompokan metadata, dan tautan publik YouTube tanpa mengunduh atau menyimpan file media. Seluruh hak atas video, thumbnail, channel, dan merek dagang dimiliki oleh YouTube dan kreator aslinya. Pengguna wajib mematuhi Ketentuan Layanan YouTube dan hukum setempat.'
+        },
+        trademarkDisclaimer: 'GugoPro adalah proyek pengembangan perangkat lunak independen dan tidak berafiliasi, disahkan, disponsori, atau didukung oleh Google LLC, YouTube, Amazon.com, Inc., maupun GoPro, Inc. Semua merek dagang dan nama merek yang disebutkan adalah milik masing-masing pemilik sahnya.'
+    }
+};
+
+let ORIG_ZH_SNAPSHOTS = null;
+let lastNoticeState = null;
+
+function captureOriginalZhSnapshots(){
+    if(ORIG_ZH_SNAPSHOTS) return;
+    const featuredSection = document.querySelector('.featured-article-card-section');
+    const deepGuide = document.querySelector('section.guide-deep');
+    const toolIntro = $('seo-tool-introduction');
+    const disclaimer = document.querySelector('p.trademark-disclaimer');
+    ORIG_ZH_SNAPSHOTS = {
+        pageTitle: document.title,
+        featuredAria: featuredSection ? featuredSection.getAttribute('aria-label') || '' : '',
+        featuredHtml: featuredSection ? featuredSection.innerHTML : '',
+        deepGuideHtml: deepGuide ? deepGuide.innerHTML : '',
+        toolIntroHtml: toolIntro ? toolIntro.innerHTML : '',
+        disclaimerText: disclaimer ? disclaimer.textContent : ''
+    };
+}
+
+function applyLongFormLanguage(code){
+    captureOriginalZhSnapshots();
+    const featuredSection = document.querySelector('.featured-article-card-section');
+    const deepGuide = document.querySelector('section.guide-deep');
+    const toolIntro = $('seo-tool-introduction');
+    const disclaimer = document.querySelector('p.trademark-disclaimer');
+
+    if(code === 'zh-TW' || !PAGE_CONTENT_I18N[code]){
+        if(featuredSection && ORIG_ZH_SNAPSHOTS.featuredHtml){
+            featuredSection.setAttribute('aria-label', ORIG_ZH_SNAPSHOTS.featuredAria);
+            featuredSection.innerHTML = ORIG_ZH_SNAPSHOTS.featuredHtml;
+        }
+        if(deepGuide && ORIG_ZH_SNAPSHOTS.deepGuideHtml){
+            deepGuide.innerHTML = ORIG_ZH_SNAPSHOTS.deepGuideHtml;
+        }
+        if(toolIntro && ORIG_ZH_SNAPSHOTS.toolIntroHtml){
+            toolIntro.innerHTML = ORIG_ZH_SNAPSHOTS.toolIntroHtml;
+        }
+        if(disclaimer && ORIG_ZH_SNAPSHOTS.disclaimerText){
+            disclaimer.textContent = ORIG_ZH_SNAPSHOTS.disclaimerText;
+        }
+        return;
+    }
+
+    const pc = PAGE_CONTENT_I18N[code];
+
+    if(featuredSection && pc.featured){
+        const f = pc.featured;
+        featuredSection.setAttribute('aria-label', f.sectionAria);
+        const badgeEl = featuredSection.querySelector('.article-badge');
+        if(badgeEl) badgeEl.textContent = f.badge;
+        const readTimeEl = featuredSection.querySelector('.article-read-time');
+        if(readTimeEl) readTimeEl.innerHTML = `<i class="fa-regular fa-clock"></i> ${esc(f.readTime)}`;
+        const titleEl = featuredSection.querySelector('.article-title');
+        if(titleEl) titleEl.textContent = f.title;
+        const descEl = featuredSection.querySelector('.article-desc');
+        if(descEl) descEl.textContent = f.desc;
+        const compLabelEl = featuredSection.querySelector('.companion-label');
+        if(compLabelEl) compLabelEl.textContent = f.companionLabel;
+        const compBadgeEl = featuredSection.querySelector('.companion-badge');
+        if(compBadgeEl) compBadgeEl.innerHTML = `<i class="fa-solid fa-satellite-dish"></i> ${esc(f.companionBadge)}`;
+        const ctaEl = featuredSection.querySelector('.article-link-action');
+        if(ctaEl) ctaEl.textContent = f.cta;
+    }
+
+    if(deepGuide && pc.deepGuide){
+        const d = pc.deepGuide;
+        deepGuide.innerHTML = `
+<h2 id="deep-guide-title">${esc(d.title)}</h2>
+<p>${esc(d.intro)}</p>
+<h3>${esc(d.s1Title)}</h3>
+<p>${esc(d.s1Body)}</p>
+<h3>${esc(d.s2Title)}</h3>
+<p>${esc(d.s2Body)}</p>
+<h3>${esc(d.faqTitle)}</h3>
+<div class="deep-faq">
+${d.faqs.map(([q, a]) => `<div class="faq-item"><h3>${esc(q)}</h3><p>${esc(a)}</p></div>`).join('\n')}
+</div>`;
+    }
+
+    if(toolIntro && pc.toolIntro){
+        const t = pc.toolIntro;
+        const sectionsHtml = t.sections.map(sec => {
+            if(sec.ol){
+                return `<h3>${esc(sec.h3)}</h3>\n<ol>\n${sec.ol.map(([lead, body]) => `<li><strong>${esc(lead)}</strong>${esc(body)}</li>`).join('\n')}\n</ol>`;
+            }
+            if(sec.ul){
+                return `<h3>${esc(sec.h3)}</h3>\n<ul>\n${sec.ul.map(item => `<li>${esc(item)}</li>`).join('\n')}\n</ul>`;
+            }
+            return `<h3>${esc(sec.h3)}</h3>\n<p>${esc(sec.p)}</p>`;
+        }).join('\n\n');
+        toolIntro.innerHTML = `
+<h2>${esc(t.title)}</h2>
+<p class="tool-introduction-meta">${esc(t.meta)}</p>
+<p>${t.introHtml}</p>
+${sectionsHtml}
+<p class="guide-keywords"><strong>${esc(t.keywordsLabel)}</strong>${esc(t.keywordsBody)}</p>
+<p class="copyright-note"><strong>${esc(t.copyrightLabel)}</strong>${esc(t.copyrightBody)}</p>`;
+    }
+
+    if(disclaimer && pc.trademarkDisclaimer){
+        disclaimer.textContent = pc.trademarkDisclaimer;
+    }
+}
+
+function getCurrentLang(){
+    const lang = $('language')?.value || document.documentElement.lang || 'zh-TW';
+    return I18N[lang] ? lang : 'zh-TW';
+}
+
+function getUxLocale(){
+    return I18N[getCurrentLang()] || I18N['zh-TW'];
+}
+
+function applyLanguage(lang){
+    captureOriginalZhSnapshots();
+    const code = I18N[lang] ? lang : 'zh-TW';
+    const loc = I18N[code];
+    document.documentElement.lang = code;
+    document.title = (code === 'zh-TW' && ORIG_ZH_SNAPSHOTS?.pageTitle) ? ORIG_ZH_SNAPSHOTS.pageTitle : (loc.pageTitle || document.title);
+    if($('language') && $('language').value !== code){
+        $('language').value = code;
+    }
+
+    // 1. 套用全部具 data-i18n 與 data-i18n-placeholder 的文字與輸入框提示
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if(key && typeof loc[key] === 'string'){
+            if(key === 'manualCorePrompt'){
+                el.textContent = `⚠️ ${loc[key]}`;
+            } else {
+                el.textContent = loc[key];
+            }
+        }
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if(key && typeof loc[key] === 'string'){
+            el.placeholder = loc[key];
+        }
+    });
+
+    // 2. 頂部導覽列、側邊欄小標與頁尾導覽無障礙標籤（維持 HTML 結構不動，動態同步多國語系文字）
+    const backHomeEl = $('ui-back-home');
+    if(backHomeEl){
+        backHomeEl.setAttribute('aria-label', loc.backHome);
+        backHomeEl.setAttribute('title', loc.backHome);
+        const span = backHomeEl.querySelector('span');
+        if(span) span.textContent = loc.backHome;
+    }
+    const headingEl = $('pageMainHeading');
+    if(headingEl) headingEl.textContent = loc.brandTitle;
+    const kickerEl = document.querySelector('.sidebar-kicker');
+    if(kickerEl && loc.sidebarKicker) kickerEl.textContent = loc.sidebarKicker;
+    const complianceNav = document.querySelector('nav.compliance-nav');
+    if(complianceNav && loc.footerNavAria) complianceNav.setAttribute('aria-label', loc.footerNavAria);
+
+    // 3. 置頂按鈕
+    const scrollTopBtn = $('scrollTopFab');
+    if(scrollTopBtn){
+        scrollTopBtn.setAttribute('aria-label', loc.scrollTop);
+        const span = scrollTopBtn.querySelector('span');
+        if(span) span.textContent = loc.scrollTop;
+    }
+
+    // 4. 編輯劇名關鍵字列
+    const editLabelEl = document.querySelector('#editSeriesBar .edit-series-label');
+    if(editLabelEl){
+        editLabelEl.innerHTML = `<i class="fa-solid fa-pen-to-square"></i> ${esc(loc.editLabel)}`;
+    }
+    const editInput = $('editCoreKeywordInput');
+    if(editInput){
+        editInput.placeholder = editInput.disabled ? loc.editInputWaitPlaceholder : loc.editInputPlaceholder;
+    }
+    const saveEditBtn = $('btnSaveAndRescan');
+    if(saveEditBtn){
+        saveEditBtn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> ${esc(loc.saveAndRescan)}`;
+    }
+
+    // 5. 黑名單管理按鈕與彈窗靜態文字
+    const blBtn = $('btnOpenBlacklistModal');
+    if(blBtn){
+        blBtn.innerHTML = `<i class="fa-solid fa-ban"></i> ${esc(loc.blacklistBtn)} (<span id="blacklistCount">${blacklist.length}</span>)`;
+    }
+    const blTitle = $('blacklistModalTitle');
+    if(blTitle){
+        blTitle.innerHTML = `<i class="fa-solid fa-ban" style="color:#ef4444;"></i> ${esc(loc.blacklistBtn)} (<span id="modalBlacklistCount">${blacklist.length}</span>)`;
+    }
+    const blCloseTop = $('btnCloseBlacklistModal');
+    if(blCloseTop) blCloseTop.setAttribute('aria-label', loc.closeAria);
+    const blTip = document.querySelector('.blacklist-modal-footer small');
+    if(blTip) blTip.textContent = loc.blacklistTip;
+    const blCloseBottom = $('btnCloseBlacklistModalBottom');
+    if(blCloseBottom) blCloseBottom.textContent = loc.closeWindow;
+    if($('blacklistModal')?.style.display === 'flex'){
+        renderBlacklistModal();
+    }
+
+    // 6. 解析預覽面板頻道前綴與警示文字
+    if(pending && $('metaChannel')){
+        $('metaChannel').textContent = pending.channel ? `${loc.channelPrefix} ${pending.channel}` : '';
+    }
+
+    // 7. 長篇專欄卡片、深度指南、工具完整介紹與頁尾商標聲明
+    applyLongFormLanguage(code);
+
+    updateCorePrompt();
+    updateLocalizedMobileLabels();
+    renderStats();
+    render();
+    if(unacknowledgedNewIds.size > 0){
+        showNewAlertNotice();
+    } else if(lastNoticeState){
+        showNoticeKey(lastNoticeState.key, lastNoticeState.tone, ...lastNoticeState.args);
+    }
+    requestAnimationFrame(updateFloatingCollapseFab);
+}
+
+function updateLocalizedMobileLabels(){
+    const loc = getUxLocale();
+    const toggleLabel = $('mobileToolsToggleLabel');
+    if(toggleLabel) toggleLabel.textContent = loc.mobileTools;
+    const skipBtn = $('onboardSkipBtn');
+    if(skipBtn) skipBtn.textContent = loc.skip;
+    updateMobileToolsSummary();
+}
+
+function updateMobileToolsSummary(){
+    const el = $('mobileToolsSummary');
+    if(!el) return;
+    const loc = getUxLocale();
+    const allNew = catalog.filter(v=>unacknowledgedNewIds.has(v.id));
+    const newCnt = countUniqueUnits(allNew);
+    el.textContent = loc.summary(series.length, newCnt);
+}
 
 function readJSON(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v??fallback}catch{return fallback}}
 
@@ -600,13 +3051,14 @@ function renderBlacklistModal(){
     renderBlacklistCount();
     const body = $('blacklistModalBody');
     if(!body) return;
+    const loc = getUxLocale();
 
     if(!blacklist.length){
         body.innerHTML = `
             <div class="empty-blacklist-box">
                 <i class="fa-solid fa-circle-check" style="font-size:28px;color:#10b981;margin-bottom:10px;display:block;"></i>
-                <p style="margin:0 0 6px;color:#fff;font-weight:700;">目前沒有任何黑名單影片</p>
-                <small style="color:var(--muted)">若您在卡片點擊「× 刪除此片」，該影片將會出現在此處，並專屬於該劇名關鍵字。</small>
+                <p style="margin:0 0 6px;color:#fff;font-weight:700;">${esc(loc.blacklistEmptyTitle)}</p>
+                <small style="color:var(--muted)">${esc(loc.blacklistEmptyDesc)}</small>
             </div>`;
         return;
     }
@@ -615,7 +3067,7 @@ function renderBlacklistModal(){
     const sorted = [...blacklist].sort((a,b) => String(a.coreKeyword||'').localeCompare(String(b.coreKeyword||'')) || ((b.addedAt||0) - (a.addedAt||0)));
     const groups = {};
     sorted.forEach(item => {
-        const k = item.coreKeyword || '未指定劇名';
+        const k = item.coreKeyword || loc.unspecifiedTitle;
         if(!groups[k]) groups[k] = [];
         groups[k].push(item);
     });
@@ -624,7 +3076,7 @@ function renderBlacklistModal(){
     for(const core in groups){
         html += `
         <div class="blacklist-group">
-            <h4 class="blacklist-group-title"><i class="fa-solid fa-folder-closed"></i> 劇名關鍵字：【${esc(core)}】 <span style="color:var(--muted);font-weight:normal;font-size:12px">(${groups[core].length} 部)</span></h4>
+            <h4 class="blacklist-group-title"><i class="fa-solid fa-folder-closed"></i> ${esc(loc.blacklistGroupTitle(core, groups[core].length))} <span style="color:var(--muted);font-weight:normal;font-size:12px">(${esc(loc.videoCountShort(groups[core].length))})</span></h4>
             <div class="blacklist-items-grid">
                 ${groups[core].map(item => {
                     const thumbUrl = item.thumb || `https://i.ytimg.com/vi/${esc(item.id)}/mqdefault.jpg`;
@@ -636,11 +3088,11 @@ function renderBlacklistModal(){
                             <a class="blacklist-item-title" href="${esc(watchUrl)}" target="_blank" rel="noopener" title="${esc(item.title)}">${esc(item.title || item.id)}</a>
                             <div class="blacklist-item-meta">
                                 <span><i class="fa-brands fa-youtube" style="color:#ef4444"></i> ${esc(item.channel || 'YouTube')}</span>
-                                ${item.addedAt ? `<span style="margin-left:8px">${relative(item.addedAt)}加入</span>` : ''}
+                                ${item.addedAt ? `<span style="margin-left:8px">${esc(loc.addedSuffix(relative(item.addedAt)))}</span>` : ''}
                             </div>
                         </div>
                         <button type="button" class="btn-remove-from-blacklist" data-del-blacklist-core="${esc(item.coreKeyword)}" data-del-blacklist-id="${esc(item.id)}">
-                            <i class="fa-solid fa-trash-can"></i> 刪除黑名單
+                            <i class="fa-solid fa-trash-can"></i> ${esc(loc.removeBlacklistBtn)}
                         </button>
                     </div>`;
                 }).join('')}
@@ -834,19 +3286,19 @@ function parseSeason(title){
     return { label: '', number: 0, explicit: false, weight: 0 };
 }
 
-// 完整擴充集數辨識：以「集」前後文字為基準（如 1-149集 抓 149 避免誤判為第1集；支援 集149、中文數字、EP/Episode、多國語系、編號與括號）
+// 完整擴充集數辨識：以「集／合集／大合集／全集」前後文字為基準（如 1-24合集 抓 24、1-149集 抓 149；支援 集149、中文數字、EP/Episode、多國語系、編號與括號）
 function parseEpisode(title){
     const s = String(title || '');
 
-    // 1. 集字前面的數字（優先抓取緊鄰「集/話/回/期」前面的數字；若為區間如 第1-149集、1-149集、35-36集，精準抓取最新集數 149/36，絕不誤抓 1）
-    let m = s.match(/(?:第\s*)?(?:[0-9一二兩两三四五六七八九十百廿卅〇壹貳叁肆伍陸柒捌玖]{1,5}\s*[-~～到至]\s*)?([0-9一二兩两三四五六七八九十百廿卅〇壹貳叁肆伍陸柒捌玖]{1,5})\s*[集話话回期]/iu);
+    // 1. 集／合集／大合集／全集 前面的數字（如 1-24合集、第1-149集、19-25集合集、24大合集、35-36集，精準抓取最新集數）
+    let m = s.match(/(?:第\s*)?(?:[0-9一二兩两三四五六七八九十百廿卅〇壹貳叁肆伍陸柒捌玖]{1,5}\s*[-~～到至]\s*)?([0-9一二兩两三四五六七八九十百廿卅〇壹貳叁肆伍陸柒捌玖]{1,5})\s*(?:大?合集|全集|[集話话回期])/iu);
     if(m){
         const num = parseUniversalChineseNumber(m[1]);
         if(num > 0) return num;
     }
 
-    // 2. 集字後面的數字（尋找集前後的字，如 集35, 集 149, 第3季 集05）
-    m = s.match(/[集話话回期]\s*[:：#第]?\s*([0-9]{1,4})(?=[\s\p{P}\p{S}]|$)/iu);
+    // 2. 集／合集 後面的數字（如 集35、合集1-24、集 149、第3季 集05）
+    m = s.match(/(?:大?合集|全集|[集話话回期])\s*[:：#第]?\s*(?:[0-9]{1,4}\s*[-~～到至]\s*)?([0-9]{1,4})(?=[\s\p{P}\p{S}]|$)/iu);
     if(m){
         const num = Number(m[1]);
         if(num > 0) return num;
@@ -1030,7 +3482,7 @@ async function getMeta(url){
                 return{
                     id:normalizeId(url),
                     title:d.title,
-                    channel:d.author_name||'未知頻道',
+                    channel:d.author_name||getUxLocale().unknownChannel,
                     thumbnail:d.thumbnail_url||`https://i.ytimg.com/vi/${normalizeId(url)}/hqdefault.jpg`,
                     url
                 };
@@ -1135,7 +3587,7 @@ async function searchSeriesTwoStages(s, onProgress=()=>{}){
         return settled.flatMap(x=>x.status==='fulfilled'?x.value:[]);
     };
 
-    onProgress(`第一階段：純核心片名檢索 (${core})`);
+    onProgress({ stage: 1, core });
     const stage1Queries=[...coreVariants];
     if(segments.length >= 2){
         const specificSegments = segments.filter(seg => seg.length >= 6);
@@ -1206,11 +3658,7 @@ async function searchSeriesTwoStages(s, onProgress=()=>{}){
     }
 
     if(probeQueries.length>0){
-        const probeDesc = [
-            seasonsToProbe.length ? seasonsToProbe.map(n=>`S${n}`).join('、') : '',
-            episodesToProbe.length ? episodesToProbe.map(n=>`第${n}集`).join('、') : ''
-        ].filter(Boolean).join('、');
-        onProgress(`第二階段：定向補齊探針（${probeDesc}）…`);
+        onProgress({ stage: 2, seasonsToProbe: [...seasonsToProbe], episodesToProbe: [...episodesToProbe] });
         const probeResults=await Promise.all(probeQueries.map(q=>queryAll(q)));
         collectedRows.push(...probeResults.flat().filter(v=>v&&v.id&&resultMatches(v,core)));
     }
@@ -1278,35 +3726,41 @@ function getRenderedRows(){
     return collapseSeasonRows(scanCardRows(baseList));
 }
 
-function renderCard(v){
+function renderCard(v, extraClass=''){
+    const loc = getUxLocale();
     const epNum = parseEpisode(v.title);
-    const epBadge = epNum > 0 ? `<span class="season-label" style="background:linear-gradient(135deg,#38bdf8,#0284c7);color:#081b2d">第 ${epNum} 集</span>` : '';
+    const epBadge = epNum > 0 ? `<span class="season-label" style="background:linear-gradient(135deg,#38bdf8,#0284c7);color:#081b2d">${esc(loc.epBadge(epNum))}</span>` : '';
+    const seasonNum = (v.season?.number > 0) ? v.season.number : parseSeason(v.title || '').number;
+    const seasonLabel = seasonNum > 0
+        ? loc.seasonBadge(seasonNum)
+        : (v.season?.label === '續集' ? loc.sequelGeneric : (v.season?.label || ''));
+    const displayChannel = (!v.channel || v.channel === '未知頻道') ? loc.unknownChannel : v.channel;
     const allIds = (v.allIds && v.allIds.length) ? v.allIds : [v.id];
     const allIdsStr = allIds.join(',');
 
     return `
-    <article class="card ${v.isNew?'is-new':''}" data-video-url="${esc(v.url)}" data-video-id="${esc(v.id)}" data-video-ids="${esc(allIdsStr)}">
-        ${v.isNew?`<span class="new">🔥 NEW 續集</span>`:''}
+    <article class="card ${v.isNew?'is-new':''}${extraClass?' '+extraClass:''}" data-video-url="${esc(v.url)}" data-video-id="${esc(v.id)}" data-video-ids="${esc(allIdsStr)}">
+        ${v.isNew?`<span class="new">${esc(loc.cardNewBadge)}</span>`:''}
         <div class="thumb-wrap">
             <img class="thumb" loading="lazy" src="${esc(v.thumb)}" alt="${esc(v.title)}" onerror="handleUnavailableVideo(this, '${esc(v.id)}')">
             <span class="video-duration-badge">${esc(formatDuration(v.duration))}</span>
-            <span class="preview-badge">▶ 停留預覽</span>
+            <span class="preview-badge">${esc(loc.cardPreviewBadge)}</span>
         </div>
         <div class="card-body">
             <a class="card-title" target="_blank" rel="noopener" href="${esc(v.url)}">${esc(v.title)}</a>
             <div class="meta">
-                <span>${esc(v.channel)}</span>
+                <span>${esc(displayChannel)}</span>
                 <span>${esc(relative(v.published))}</span>
             </div>
-            ${v.isNew?`<button class="mark-seen" type="button" data-seen="${esc(v.id)}" data-seen-ids="${esc(allIdsStr)}">✓ 標記為已看過</button>`:''}
+            ${v.isNew?`<button class="mark-seen" type="button" data-seen="${esc(v.id)}" data-seen-ids="${esc(allIdsStr)}">${esc(loc.cardMarkSeen)}</button>`:''}
             <div class="card-footer-row">
                 <div class="card-badges">
                     <span class="series-label">${esc(v.coreKeyword)}</span>
-                    ${v.season?.label?`<span class="season-label">🔥 ${esc(v.season.label)}</span>`:''}
+                    ${seasonLabel?`<span class="season-label">🔥 ${esc(seasonLabel)}</span>`:''}
                     ${epBadge}
                     ${v.duplicateCount>1?`<span class="duplicate-count">× ${v.duplicateCount}</span>`:''}
                 </div>
-                <button class="exclude-video" type="button" data-exclude="${esc(v.id)}" data-core="${esc(v.coreKeyword)}">× 刪除此片</button>
+                <button class="exclude-video" type="button" data-exclude="${esc(v.id)}" data-core="${esc(v.coreKeyword)}">${esc(loc.cardExclude)}</button>
             </div>
         </div>
     </article>`;
@@ -1351,8 +3805,7 @@ function unacknowledgedSeriesEntries(){
 
 function formatNewAlertSummary(entries){
     if(!entries.length) return '';
-    const parts = entries.map(e => `「${e.coreKeyword}」(${e.count} 部新續集)`);
-    return `🔥 巡檢發現全新續集：${parts.join('、')}！`;
+    return getUxLocale().newAlertSummary(entries);
 }
 
 function renderNewAlertActions(entries){
@@ -1363,13 +3816,14 @@ function renderNewAlertActions(entries){
         container.hidden = true;
         return;
     }
+    const loc = getUxLocale();
     container.innerHTML = entries.map(e => `
         <button type="button" class="notice-dismiss" data-ack-series="${esc(e.coreKeyword)}">
-            ✕ 關閉「${esc(e.coreKeyword)}」新片提示
+            ${esc(loc.dismissSeriesAlert(e.coreKeyword))}
         </button>
     `).join('') + (entries.length > 1 ? `
         <button type="button" class="notice-dismiss notice-dismiss-all" data-ack-all="true">
-            ✕ 全部關閉
+            ${esc(loc.dismissAllAlerts)}
         </button>
     ` : '');
     container.hidden = false;
@@ -1401,7 +3855,7 @@ function refreshNewAlertNotice(){
             container.hidden = true;
         }
         if($('notice').classList.contains('new-alert')){
-            showNoticeText('新片提示已全部關閉。', 'success');
+            showNoticeKey('noticeAlertsCleared', 'success');
         }
     }
 }
@@ -1450,6 +3904,8 @@ function seriesAnchor(s){
 function groupedResults(rows){
     const list = orderedSeries();
     if(!list.length) return '';
+    const loc = getUxLocale();
+    const cols = getGridColumnCount();
     return list.map(s=>{
         const items = rows.filter(v=>v.coreKeyword === s.coreKeyword || String(v.coreKeyword).toLowerCase() === String(s.coreKeyword).toLowerCase());
         const id = seriesAnchor(s);
@@ -1457,40 +3913,65 @@ function groupedResults(rows){
 
         if(!items.length){
             return `
-            <section id="${esc(id)}" class="series-group empty-group" data-series-group="${esc(s.id)}">
+            <section id="${esc(id)}" class="series-group empty-group" data-series-group="${esc(s.id)}" data-series-name="${esc(s.coreKeyword)}">
                 <div class="series-group-heading">
                     <h4><button type="button" data-jump="${esc(id)}">${esc(s.coreKeyword)}</button></h4>
-                    <small style="color:var(--muted)">${esc(stamp)} · 0 部影片</small>
+                    <small style="color:var(--muted)">${esc(stamp)} · ${esc(loc.groupZeroVideos)}</small>
                 </div>
                 <div class="empty-group-prompt" style="padding:16px;text-align:center;color:var(--muted);background:rgba(0,0,0,.2);border-radius:8px;margin-top:6px">
-                    <p style="margin:0 0 8px">📺 此影集目前尚未檢索到續集資料。</p>
-                    <button type="button" class="btn secondary btn-sm" data-rescan-series="${esc(s.id)}">🚀 立即巡檢此系列</button>
+                    <p style="margin:0 0 8px">${esc(loc.emptyGroupText)}</p>
+                    <button type="button" class="btn secondary btn-sm" data-rescan-series="${esc(s.id)}">${esc(loc.rescanSeriesBtn)}</button>
                 </div>
             </section>`;
         }
 
         const uniqueCount = countUniqueUnits(items);
+        const newItemsCount = items.filter(v => v.isNew).length;
+        // 依當下欄數填滿每一整列，不留浪費空格（1欄顯示3張；2/3/4欄自動補齊至整列倍數，如3欄顯示6張填滿第二列2個空格）
+        const minVisible = (cols === 1)
+            ? Math.max(3, newItemsCount)
+            : Math.ceil(Math.max(4, newItemsCount) / cols) * cols;
+        let nonNewRemaining = Math.max(0, minVisible - newItemsCount);
+        let foldedCount = 0;
+        const cardsHtml = items.map(v => {
+            let folded = false;
+            if(!v.isNew){
+                if(nonNewRemaining > 0){
+                    nonNewRemaining--;
+                } else {
+                    folded = true;
+                    foldedCount++;
+                }
+            }
+            return renderCard(v, folded ? 'folded-card' : '');
+        }).join('');
+        const isExpanded = expandedGroups.has(String(s.id));
+        const expandBtnHtml = foldedCount > 0
+            ? `<button type="button" class="series-group-toggle" data-toggle-group="${esc(s.id)}" data-folded-count="${foldedCount}" data-series-name="${esc(s.coreKeyword)}" aria-expanded="${isExpanded?'true':'false'}">${esc(isExpanded ? loc.collapseNamed(s.coreKeyword) : loc.expandMore(foldedCount))}</button>`
+            : '';
+
         return `
-        <section id="${esc(id)}" class="series-group${items.some(v=>v.isNew)?' is-new-group':''}" data-series-group="${esc(s.id)}">
-            <div class="series-group-heading">
-                <h4><button type="button" data-jump="${esc(id)}">${esc(s.coreKeyword)}</button></h4>
-                <small style="color:var(--muted)">${esc(stamp)} · 共 ${uniqueCount} 部影片</small>
+        <section id="${esc(id)}" class="series-group${items.some(v=>v.isNew)?' is-new-group':''}${isExpanded?' is-expanded':''}" data-series-group="${esc(s.id)}" data-series-name="${esc(s.coreKeyword)}">
+            <div class="series-group-heading"${foldedCount>0?` data-heading-toggle="${esc(s.id)}"`:''}>
+                <h4><button type="button" data-jump="${esc(id)}">${esc(s.coreKeyword)}</button>${foldedCount>0?'<span class="series-group-chevron" aria-hidden="true">▾</span>':''}</h4>
+                <small style="color:var(--muted)">${esc(stamp)} · ${esc(loc.groupVideoTotal(uniqueCount))}</small>
             </div>
-            <div class="grid">${items.map(v=>renderCard(v)).join('')}</div>
+            <div class="grid">${cardsHtml}</div>
+            ${expandBtnHtml}
         </section>`;
     }).join('');
 }
 
 function renderTags(){
     const list=$('trackedTags');
-    const filter=String($('trackSearch')?.value||'').trim().toLowerCase();
-    const visible=orderedSeries().filter(s=>!filter||s.coreKeyword.toLowerCase().includes(filter));
-    
-    list.innerHTML=visible.map(s=>{
-        const isCurrentActive = (active === s.id);
+    const visible=orderedSeries();
+    const loc = getUxLocale();
+
+    list.innerHTML = visible.map(s=>{
+        const isCurrentActive = (String(active) === String(s.id));
         const seriesItems = catalog.filter(v=>v.coreKeyword === s.coreKeyword);
         const maxSeasonNum = Math.max(0, ...seriesItems.map(v=>parseSeason(v.title).number||0));
-        const seasonBadge = maxSeasonNum > 0 ? `<span class="latest-season-badge">最新 S${maxSeasonNum}</span>` : '';
+        const seasonBadge = maxSeasonNum > 0 ? `<span class="latest-season-badge">${esc(loc.latestSeasonBadge(maxSeasonNum))}</span>` : '';
         const seriesNewItems = seriesItems.filter(v=>unacknowledgedNewIds.has(v.id));
         const newCount = countUniqueUnits(seriesNewItems);
         const freshBadge = newCount > 0 ? `<span class="watch-badge">+${newCount} NEW</span>` : '';
@@ -1501,13 +3982,15 @@ function renderTags(){
             <button type="button" data-active="${esc(s.id)}">${esc(s.coreKeyword)}</button>
             ${seasonBadge}
             ${freshBadge}
-            <button type="button" data-remove-id="${esc(s.id)}" title="刪除追蹤">×</button>
+            <button type="button" data-remove-id="${esc(s.id)}" title="${esc(loc.removeTrackTitle)}">×</button>
         </span>`;
     }).join('');
 
     $('seriesCount').textContent=series.length;
     $('sidebarSeriesCount').textContent=series.length;
     $('trackingEmpty').hidden=Boolean(visible.length);
+    document.body.classList.toggle('has-tracked-series', series.length > 0);
+    updateMobileToolsSummary();
 
     renderEditSeriesDropdown();
 }
@@ -1515,8 +3998,9 @@ function renderTags(){
 function renderEditSeriesDropdown(){
     const select=$('editSeriesSelect');
     if(!select) return;
+    const loc = getUxLocale();
     const currentVal=select.value;
-    select.innerHTML='<option value="" disabled selected>-- 選擇已追蹤影集 --</option>' + 
+    select.innerHTML=`<option value="" disabled selected>${esc(loc.editSelectPlaceholder)}</option>` + 
         series.map(s=>`<option value="${esc(s.id)}">${esc(s.coreKeyword)}</option>`).join('');
     if(currentVal && series.some(s=>s.id===currentVal)){
         select.value=currentVal;
@@ -1528,6 +4012,7 @@ function renderStats(){
     const allNew = catalog.filter(v=>unacknowledgedNewIds.has(v.id));
     $('newCount').textContent=countUniqueUnits(allNew);
     $('seriesCount').textContent=series.length;
+    updateMobileToolsSummary();
 }
 
 function render(){
@@ -1535,44 +4020,64 @@ function render(){
     renderTags();
     $('historyResults').innerHTML=groupedResults(combined);
     $('empty').style.display=combined.length?'none':'block';
+    updateOnboardingGuide();
+    requestAnimationFrame(updateFloatingCollapseFab);
 }
 
-function showNoticeText(text,tone){
+function showNoticeText(text,tone,preserveState=false){
+    if(!preserveState){
+        lastNoticeState = null;
+    }
     const n=$('notice');
     $('noticeText').textContent=text||'';
     n.className='notice'+(text?' show ':'')+(tone?' '+tone:'');
 }
 
-function relative(date){
-    const diff=Math.max(0,Date.now()-new Date(date).getTime()),m=Math.floor(diff/60000);
-    if(m<1)return '剛剛';
-    if(m<60)return `${m} 分鐘前`;
-    const h=Math.floor(m/60);
-    if(h<24)return `${h} 小時前`;
-    const d=Math.floor(h/24);
-    if(d<7)return `${d} 天前`;
-    return `${Math.floor(d/7)} 週前`;
+function showNoticeKey(key,tone,...args){
+    lastNoticeState = { key, tone, args };
+    const loc = getUxLocale();
+    if(key === '__scanStage'){
+        const [idx, total, coreKeyword, stageInfo] = args;
+        let stageText = '';
+        if(stageInfo && stageInfo.stage === 1){
+            stageText = loc.noticeStage1(stageInfo.core);
+        } else if(stageInfo && stageInfo.stage === 2){
+            const probeDesc = [
+                stageInfo.seasonsToProbe?.length ? stageInfo.seasonsToProbe.map(n=>`S${n}`).join(' / ') : '',
+                stageInfo.episodesToProbe?.length ? stageInfo.episodesToProbe.map(n=>loc.epBadge(n)).join(' / ') : ''
+            ].filter(Boolean).join(' · ');
+            stageText = loc.noticeStage2(probeDesc);
+        }
+        const sep = (getCurrentLang() === 'zh-TW' || getCurrentLang() === 'ja') ? '：' : ': ';
+        showNoticeText(`(${idx}/${total}) ${coreKeyword}${sep}${stageText}`, tone, true);
+        return;
+    }
+    const entry = loc[key];
+    const text = typeof entry === 'function' ? entry(...args) : (entry || '');
+    showNoticeText(text, tone, true);
 }
 
-const CANNOT_IDENTIFY_TITLE_MAP = {
-    'zh-TW': '無法辨別影片名稱，請自行輸入',
-    'en': 'Cannot identify video title, please enter manually',
-    'ja': '動画名を識別できません。手動で入力してください',
-    'ko': '동영상 제목을 식별할 수 없습니다. 직접 입력해주세요',
-    'es': 'No se puede identificar el título, ingréselo manualmente',
-    'vi': 'Không thể nhận diện tên video, vui lòng tự nhập',
-    'id': 'Tidak dapat mengidentifikasi judul video, silakan masukkan secara manual'
-};
+function relative(date){
+    const loc = getUxLocale();
+    const diff=Math.max(0,Date.now()-new Date(date).getTime()),m=Math.floor(diff/60000);
+    if(m<1)return loc.relJustNow;
+    if(m<60)return loc.relMin(m);
+    const h=Math.floor(m/60);
+    if(h<24)return loc.relHour(h);
+    const d=Math.floor(h/24);
+    if(d<7)return loc.relDay(d);
+    return loc.relWeek(Math.floor(d/7));
+}
 
 function getCannotIdentifyText(){
-    const lang = $('language')?.value || document.documentElement.lang || 'zh-TW';
-    return CANNOT_IDENTIFY_TITLE_MAP[lang] || CANNOT_IDENTIFY_TITLE_MAP['zh-TW'];
+    return getUxLocale().manualCorePrompt;
 }
 
 async function prepare(){
     const input=$('sourceInput').value.trim();
     if(!input)return;
-    showNoticeText('正在取得影片資訊…','success');
+    const loc = getUxLocale();
+    showNoticeKey('noticeFetching','success');
     $('parse').disabled=true;
     try{
         if(normalizeId(input)){
@@ -1589,10 +4094,18 @@ async function prepare(){
             showNoticeText('','');
         }
     }catch(e){
-        showNoticeText('無法取得影片資訊，請檢查網址','warning');
+        showNoticeKey('noticeFetchFailed','warning');
     }finally{
         $('parse').disabled=false;
     }
+}
+
+function updateConfirmAddPulse(){
+    const btn = $('confirmAdd');
+    if(!btn) return;
+    const isPreviewVisible = $('metaPreview')?.classList.contains('show');
+    const hasCore = ($('coreInput')?.value || '').trim().length > 0;
+    btn.classList.toggle('confirm-add-pulse', Boolean(isPreviewVisible && hasCore));
 }
 
 function updateCorePrompt(){
@@ -1608,18 +4121,22 @@ function updateCorePrompt(){
     } else {
         $('coreInput').removeAttribute('placeholder');
     }
+    updateConfirmAddPulse();
+    updateOnboardingGuide();
 }
 
 function showPreview(meta){
+    const loc = getUxLocale();
     pending=meta;
     pending.needsManualCore = Boolean(meta.needsManualCore || !String(meta.coreKeyword||'').trim());
     $('metaPreview').classList.add('show');
     $('metaThumb').src=meta.thumbnail||'';
     $('metaTitle').textContent=meta.title||meta.coreKeyword;
-    $('metaChannel').textContent=meta.channel?`頻道: ${meta.channel}`:'';
+    $('metaChannel').textContent=meta.channel?`${loc.channelPrefix} ${meta.channel}`:'';
     // 若無法辨識片名，在系列核心詞不要隨意輸入，保持空值讓 placeholder 顯示各國翻譯文字
     $('coreInput').value = pending.needsManualCore ? '' : (meta.coreKeyword || '');
     updateCorePrompt();
+    scheduleOnboardingPosition();
 }
 
 function hidePreview(){
@@ -1629,16 +4146,19 @@ function hidePreview(){
     $('coreInput').removeAttribute('aria-invalid');
     $('coreInput').removeAttribute('placeholder');
     $('coreInput').value='';
+    updateConfirmAddPulse();
+    updateOnboardingGuide();
 }
 
 function addSeries(){
     if(!pending) return;
+    const loc = getUxLocale();
     const typedCore=$('coreInput').value.trim();
     const core=typedCore||(pending.needsManualCore?'':pending.coreKeyword);
     if(!core){
         updateCorePrompt();
         $('coreInput').focus();
-        showNoticeText('請填入劇名關鍵字','warning');
+        showNoticeKey('noticeNeedCore','warning');
         return;
     }
     const duplicate=series.find(s=>s.coreKeyword.toLowerCase()===core.toLowerCase());
@@ -1647,7 +4167,7 @@ function addSeries(){
         hidePreview();
         $('sourceInput').value='';
         updateParseButtonState();
-        showNoticeText(`已在追蹤清單中：${core}`,'success');
+        showNoticeKey('noticeAlreadyTracked','success',core);
         scan([duplicate]);
         return;
     }
@@ -1661,8 +4181,12 @@ function addSeries(){
         sourceVideoId:pending.id||'',
         addedAt:Date.now()
     };
+    const wasEmptyBeforeAdd = (series.length === 0);
     series.push(s);
     active=s.id;
+    if(wasEmptyBeforeAdd && localStorage.getItem(ONBOARDING_KEY) !== '1'){
+        onboardingStep4Pending = true;
+    }
 
     // 將使用者輸入的這部影片直接納入 catalog，保證「網址的這一片」100% 存在且立即可見
     if(pending.id){
@@ -1671,7 +4195,7 @@ function addSeries(){
             title:pending.title||core,
             channel:pending.channel||'YouTube',
             published:Date.now(),
-            publishedText:'追蹤來源影片',
+            publishedText:loc.sourceVideoLabel,
             thumb:pending.thumbnail||`https://i.ytimg.com/vi/${pending.id}/hqdefault.jpg`,
             url:pending.url||videoUrl(pending.id),
             source:'source-url',
@@ -1691,24 +4215,24 @@ function addSeries(){
     renderTags();
     renderStats();
     render();
-    showNoticeText(`已成功加入追蹤：${core}`,'success');
+    showNoticeKey('noticeAdded','success',core);
     scan([s]);
 }
 
 async function scan(target=series){
     if(!target.length){
-        showNoticeText('尚未加入追蹤影集','warning');
+        showNoticeKey('noticeNoTracked','warning');
         return;
     }
     const run=++scanRun;
     $('scan').disabled=true;
     $('scanIcon').classList.add('spin');
-    showNoticeText(`正在巡檢影集 (0/${target.length})…`,'progress');
+    showNoticeKey('noticeScanning','progress',0,target.length);
 
     try{
         const batches=await Promise.all(target.map((item,i)=>{
-            return searchSeriesTwoStages(item,stage=>{
-                showNoticeText(`(${i+1}/${target.length}) ${item.coreKeyword}：${stage}`,'progress');
+            return searchSeriesTwoStages(item,stageInfo=>{
+                showNoticeKey('__scanStage','progress',i+1,target.length,item.coreKeyword,stageInfo);
             });
         }));
 
@@ -1818,29 +4342,28 @@ async function scan(target=series){
         if(unacknowledgedNewIds.size){
             showNewAlertNotice();
         }else{
-            showNoticeText('已完成全網巡檢，目前皆為最新進度。','success');
+            showNoticeKey('noticeScanDone','success');
         }
     }catch(e){
-        showNoticeText('搜尋節點繁忙，請稍後重試','warning');
+        showNoticeKey('noticeNodeBusy','warning');
     }finally{
         $('scan').disabled=false;
         $('scanIcon').classList.remove('spin');
     }
 }
 
-// 置頂快速鍵 FAB 動態顯示控制
-let lastScrollY = window.scrollY;
+// 置頂快速鍵 FAB 動態顯示控制（往下或往上捲動超過 180px 皆常駐顯示，方便隨時一鍵回頂部）
 window.addEventListener('scroll', ()=>{
     const currentY = window.scrollY;
     const fab = $('scrollTopFab');
-    if(!fab) return;
-
-    if(currentY > 180 && currentY < lastScrollY){
-        fab.classList.add('show');
-    } else {
-        fab.classList.remove('show');
+    if(fab){
+        if(currentY > 180){
+            fab.classList.add('show');
+        } else {
+            fab.classList.remove('show');
+        }
     }
-    lastScrollY = currentY;
+    updateFloatingCollapseFab();
 }, { passive: true });
 
 $('scrollTopFab').onclick = () => {
@@ -1851,13 +4374,14 @@ $('scrollTopFab').onclick = () => {
 $('editSeriesSelect')?.addEventListener('change', (e)=>{
     const selectedId = e.target.value;
     const item = series.find(s=>s.id===selectedId);
+    const loc = getUxLocale();
     if(item){
         active = item.id;
         if($('editCoreKeywordInput')){
             $('editCoreKeywordInput').style.display = 'inline-block';
             $('editCoreKeywordInput').disabled = false;
             $('editCoreKeywordInput').value = item.coreKeyword;
-            $('editCoreKeywordInput').placeholder = '修改此影集的劇名關鍵字...';
+            $('editCoreKeywordInput').placeholder = loc.editInputPlaceholder;
             $('editCoreKeywordInput').focus();
         }
         if($('btnSaveAndRescan')) $('btnSaveAndRescan').style.display = 'inline-block';
@@ -1874,16 +4398,17 @@ $('editSeriesSelect')?.addEventListener('change', (e)=>{
 
 // 編輯劇名關鍵字：儲存並重新發起巡檢
 $('btnSaveAndRescan').addEventListener('click', ()=>{
+    const loc = getUxLocale();
     const select = $('editSeriesSelect');
     const selectedId = select.value;
     const newCore = $('editCoreKeywordInput').value.trim();
 
     if(!selectedId){
-        alert('請先在下拉選單中選取要編輯的影集！');
+        alert(loc.alertSelectSeriesFirst);
         return;
     }
     if(!newCore){
-        alert('劇名關鍵字不能為空！');
+        alert(loc.alertKeywordEmpty);
         return;
     }
 
@@ -1901,7 +4426,7 @@ $('btnSaveAndRescan').addEventListener('click', ()=>{
     save();
     renderTags();
     render();
-    showNoticeText(`已更新「${newCore}」，正在立即為您重新巡檢…`, 'progress');
+    showNoticeKey('noticeUpdatedRescan', 'progress', newCore);
     scan([item]);
 });
 
@@ -1911,6 +4436,7 @@ document.body.addEventListener('click', (e)=>{
     const excBtn = e.target.closest('[data-exclude]');
     if(excBtn){
         e.stopPropagation();
+        const loc = getUxLocale();
         const excId = excBtn.dataset.exclude;
         const excCore = excBtn.dataset.core || '';
         const v = catalog.find(item => item.id === excId) || { id: excId, title: '', coreKeyword: excCore };
@@ -1919,7 +4445,7 @@ document.body.addEventListener('click', (e)=>{
         if(!blacklist.some(b => b.id === excId && b.coreKeyword === core)){
             blacklist.push({
                 id: excId,
-                title: v.title || '未知標題',
+                title: v.title || loc.unknownTitle,
                 coreKeyword: core,
                 channel: v.channel || '',
                 thumb: v.thumb || '',
@@ -1940,9 +4466,9 @@ document.body.addEventListener('click', (e)=>{
         renderBlacklistCount();
         if($('blacklistModal')?.style.display === 'flex') renderBlacklistModal();
 
-        // 手機跟電腦都要彈出提示表示已加入XXXX 劇名關鍵字-黑名單
-        alert(`已加入「${core}」劇名關鍵字 - 黑名單`);
-        showNoticeText(`已加入「${core}」劇名關鍵字 - 黑名單`,'warning');
+        const msg = loc.noticeBlacklistAdded(core);
+        alert(msg);
+        showNoticeKey('noticeBlacklistAdded','warning',core);
         return;
     }
 
@@ -1963,7 +4489,7 @@ document.body.addEventListener('click', (e)=>{
         renderStats();
         render();
         refreshNewAlertNotice();
-        showNoticeText('已標記為看過','success');
+        showNoticeKey('noticeMarkedSeen','success');
         return;
     }
 
@@ -2011,6 +4537,7 @@ $('newAlertActions')?.addEventListener('click', (e)=>{
 });
 
 document.body.addEventListener('pointerover', (e)=>{
+    if(e.pointerType && e.pointerType !== 'mouse') return;
     const card = e.target.closest('.card[data-video-id]');
     if(!card || card.contains(e.relatedTarget)) return;
     const id = card.dataset.videoId;
@@ -2037,7 +4564,7 @@ document.body.addEventListener('pointerout', (e)=>{
     if(iframe) iframe.remove();
 });
 
-// 點擊左側影集標籤：切換顯示該影集，高亮並連動下拉選單
+// 點擊影集標籤：高亮並連動下拉選單，快速捲動定位至該影集區段
 $('trackedTags').onclick=e=>{
     const remBtn=e.target.closest('[data-remove-id]');
     if(remBtn){
@@ -2053,14 +4580,18 @@ $('trackedTags').onclick=e=>{
             removedIds.forEach(id=>{seen.delete(id);unacknowledgedNewIds.delete(id);});
         }
         if(String(active)===String(remId)) active='all';
-        save();render();showNoticeText('已移除追蹤影集','success');
+        expandedGroups.delete(String(remId));
+        if(series.length === 0){
+            onboardingEmptyDismissed = false;
+            onboardingStep4Pending = false;
+        }
+        save();render();showNoticeKey('noticeRemovedSeries','success');
         return;
     }
     const actBtn=e.target.closest('[data-active]') || e.target.closest('[data-series-item]');
     const actId=actBtn?.dataset?.active || actBtn?.dataset?.seriesItem;
     if(actId){
         active = actId;
-        renderTags();
         const item=series.find(s=>String(s.id)===String(actId));
         if(item){
             if($('editSeriesSelect')) $('editSeriesSelect').value=item.id;
@@ -2068,10 +4599,11 @@ $('trackedTags').onclick=e=>{
                 $('editCoreKeywordInput').style.display='inline-block';
                 $('editCoreKeywordInput').disabled=false;
                 $('editCoreKeywordInput').value=item.coreKeyword;
-                $('editCoreKeywordInput').placeholder='修改此影集的劇名關鍵字...';
+                $('editCoreKeywordInput').placeholder=getUxLocale().editInputPlaceholder;
             }
             if($('btnSaveAndRescan')) $('btnSaveAndRescan').style.display='inline-block';
         }
+        renderTags();
         const anchorId = seriesAnchor(item || { id: actId });
         let node = document.getElementById(anchorId) || document.querySelector(`[data-series-group="${actId}"]`);
         if(!node && $('viewMode') && $('viewMode').value !== 'all'){
@@ -2082,7 +4614,8 @@ $('trackedTags').onclick=e=>{
         if(node){
             const rect = node.getBoundingClientRect();
             const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-            const targetY = Math.max(0, scrollTop + rect.top - 76);
+            const offset = isMobileViewport() ? 64 : 76;
+            const targetY = Math.max(0, scrollTop + rect.top - offset);
             window.scrollTo({ top: targetY, behavior: 'smooth' });
             node.classList.remove('jump-flash');
             void node.offsetWidth;
@@ -2092,8 +4625,110 @@ $('trackedTags').onclick=e=>{
     }
 };
 
-// 點擊右側卡片區標題跳轉與空群組重新巡檢
+function scrollToSeriesGroupTop(sId){
+    const key = String(sId);
+    const groupEl = document.querySelector(`.series-group[data-series-group="${key}"]`);
+    if(!groupEl) return;
+    const rect = groupEl.getBoundingClientRect();
+    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+    const offset = isMobileViewport() ? 64 : 76;
+    const targetY = Math.max(0, scrollTop + rect.top - offset);
+    window.scrollTo({ top: targetY, behavior: 'smooth' });
+    groupEl.classList.remove('jump-flash');
+    void groupEl.offsetWidth;
+    groupEl.classList.add('jump-flash');
+    setTimeout(() => groupEl.classList.remove('jump-flash'), 1400);
+}
+
+function updateFloatingCollapseFab(){
+    const fab = $('floatingCollapseFab');
+    if(!fab) return;
+    const expandedEls = Array.from(document.querySelectorAll('.series-group.is-expanded[data-series-group]'));
+    if(!expandedEls.length){
+        fab.classList.remove('show');
+        delete fab.dataset.collapseId;
+        return;
+    }
+
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const viewTop = 56;
+    const viewBottom = vh - 20;
+    let bestEl = null;
+    let bestOverlap = 0;
+
+    expandedEls.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        const overlap = Math.max(0, Math.min(rect.bottom, viewBottom) - Math.max(rect.top, viewTop));
+        if(overlap > bestOverlap){
+            bestOverlap = overlap;
+            bestEl = el;
+        }
+    });
+
+    if(!bestEl || bestOverlap <= 0){
+        fab.classList.remove('show');
+        delete fab.dataset.collapseId;
+        return;
+    }
+
+    const sId = bestEl.dataset.seriesGroup || '';
+    const sName = bestEl.dataset.seriesName || bestEl.querySelector('.series-group-heading h4 button')?.textContent || '';
+    const label = getUxLocale().collapseNamed(sName);
+    fab.dataset.collapseId = sId;
+    fab.textContent = label;
+    fab.setAttribute('aria-label', label);
+    fab.classList.add('show');
+}
+
+function toggleSeriesGroup(sId, forceCollapse = false){
+    const key = String(sId);
+    const groupEl = document.querySelector(`.series-group[data-series-group="${key}"]`);
+    if(!groupEl) return;
+    const expanded = forceCollapse ? false : !expandedGroups.has(key);
+    if(expanded) expandedGroups.add(key);
+    else expandedGroups.delete(key);
+    groupEl.classList.toggle('is-expanded', expanded);
+
+    const btn = groupEl.querySelector(`.series-group-toggle[data-toggle-group="${key}"]`);
+    if(btn){
+        const foldedCount = Number(btn.dataset.foldedCount || 0);
+        const seriesName = btn.dataset.seriesName || groupEl.dataset.seriesName || '';
+        const loc = getUxLocale();
+        btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        btn.textContent = expanded ? loc.collapseNamed(seriesName) : loc.expandMore(foldedCount);
+    }
+
+    if(!expanded){
+        // 收合後自動回到該影集頂部位置，並更新浮動收合鈕狀態
+        requestAnimationFrame(() => {
+            scrollToSeriesGroupTop(key);
+            updateFloatingCollapseFab();
+        });
+    } else {
+        requestAnimationFrame(updateFloatingCollapseFab);
+    }
+}
+
+$('floatingCollapseFab')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const sId = $('floatingCollapseFab')?.dataset?.collapseId;
+    if(sId) toggleSeriesGroup(sId, true);
+});
+
+// 點擊右側卡片區標題展開／收合（電腦、平板、手機統一）、跳轉與空群組重新巡檢
 $('historyResults')?.addEventListener('click', e => {
+    const toggleBtn = e.target.closest('[data-toggle-group]');
+    if (toggleBtn) {
+        e.stopPropagation();
+        toggleSeriesGroup(toggleBtn.dataset.toggleGroup);
+        return;
+    }
+    const headingToggle = e.target.closest('[data-heading-toggle]');
+    if (headingToggle) {
+        e.stopPropagation();
+        toggleSeriesGroup(headingToggle.dataset.headingToggle);
+        return;
+    }
     const jumpBtn = e.target.closest('[data-jump]');
     if (jumpBtn) {
         const id = jumpBtn.dataset.jump;
@@ -2101,7 +4736,8 @@ $('historyResults')?.addEventListener('click', e => {
         if (node) {
             const rect = node.getBoundingClientRect();
             const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-            const targetY = Math.max(0, scrollTop + rect.top - 76);
+            const offset = isMobileViewport() ? 64 : 76;
+            const targetY = Math.max(0, scrollTop + rect.top - offset);
             window.scrollTo({ top: targetY, behavior: 'smooth' });
         }
     }
@@ -2111,6 +4747,15 @@ $('historyResults')?.addEventListener('click', e => {
         const targetItem = series.find(s => String(s.id) === String(sId));
         if (targetItem) scan([targetItem]);
     }
+});
+
+// 手機端「⚙️ 篩選與管理」折疊切換
+$('mobileToolsToggle')?.addEventListener('click', () => {
+    const wb = document.querySelector('.workbench');
+    if(!wb) return;
+    const isOpen = wb.classList.toggle('mobile-tools-open');
+    $('mobileToolsToggle').setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    scheduleOnboardingPosition();
 });
 
 // 解析並加入追蹤按鈕動態狀態：輸入框未輸入時隱藏/停用
@@ -2125,8 +4770,264 @@ function updateParseButtonState(){
         btn.disabled = true;
         btn.style.display = 'none';
     }
+    updateOnboardingGuide();
 }
 $('sourceInput')?.addEventListener('input', updateParseButtonState);
+
+// ==========================================================================
+// 需求 A：無追蹤影集必現 4 步驟高對比呼吸光暈 ＋ 緊貼目標懸浮氣泡引導引擎
+// ==========================================================================
+let onboardingPosTimer = null;
+
+function clearOnboardingHighlight(){
+    document.querySelectorAll('.onboard-glow').forEach(el => el.classList.remove('onboard-glow'));
+    onboardingCurrentTarget = null;
+}
+
+function completeOnboarding(fromSkip = false){
+    if(series.length === 0 && fromSkip){
+        // 無追蹤影集時僅於本次暫時略過，下次無影集狀態重新進入時仍會引導
+        onboardingEmptyDismissed = true;
+    } else {
+        try { localStorage.setItem(ONBOARDING_KEY, '1'); } catch(_){}
+        onboardingStep4Pending = false;
+    }
+    clearOnboardingHighlight();
+    const bubble = $('onboardBubble');
+    if(bubble) bubble.hidden = true;
+}
+
+function positionOnboardingBubble(){
+    const bubble = $('onboardBubble');
+    if(!bubble || bubble.hidden || !onboardingCurrentTarget) return;
+    const rect = onboardingCurrentTarget.getBoundingClientRect();
+    if(!rect.width && !rect.height) return;
+
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const vh = document.documentElement.clientHeight || window.innerHeight;
+
+    bubble.style.visibility = 'hidden';
+    bubble.style.left = '0px';
+    bubble.style.top = '0px';
+    const bRect = bubble.getBoundingClientRect();
+    const gap = 7;
+    const margin = 8;
+
+    const spaceBelow = vh - rect.bottom;
+    const spaceAbove = rect.top;
+    const placeTop = (spaceBelow < bRect.height + gap + 10) && (spaceAbove > bRect.height + gap + 10);
+
+    let top = placeTop
+        ? rect.top - bRect.height - gap
+        : rect.bottom + gap;
+    top = Math.max(margin, Math.min(vh - bRect.height - margin, top));
+
+    const targetCenterX = rect.left + rect.width / 2;
+    let left = targetCenterX - bRect.width / 2;
+    left = Math.max(margin, Math.min(vw - bRect.width - margin, left));
+
+    const arrowX = Math.max(16, Math.min(bRect.width - 16, targetCenterX - left));
+    bubble.dataset.pos = placeTop ? 'top' : 'bottom';
+    bubble.style.setProperty('--arrow-x', `${Math.round(arrowX)}px`);
+    bubble.style.left = `${Math.round(left)}px`;
+    bubble.style.top = `${Math.round(top)}px`;
+    bubble.style.visibility = 'visible';
+}
+
+function scheduleOnboardingPosition(){
+    positionOnboardingBubble();
+    requestAnimationFrame(positionOnboardingBubble);
+    clearTimeout(onboardingPosTimer);
+    onboardingPosTimer = setTimeout(positionOnboardingBubble, 80);
+}
+
+function updateOnboardingGuide(){
+    const bubble = $('onboardBubble');
+    if(!bubble) return;
+
+    const loc = getUxLocale();
+    let stepNum = 0;
+    let targetEl = null;
+    let text = '';
+
+    if(series.length === 0){
+        if(onboardingEmptyDismissed){
+            clearOnboardingHighlight();
+            bubble.hidden = true;
+            return;
+        }
+        const previewOpen = $('metaPreview')?.classList.contains('show');
+        if(previewOpen){
+            const coreVal = ($('coreInput')?.value || '').trim();
+            stepNum = 3;
+            if(!coreVal){
+                targetEl = $('coreInput');
+                text = loc.onboardStep3Core;
+            } else {
+                targetEl = $('confirmAdd');
+                text = loc.onboardStep3Confirm;
+            }
+        } else {
+            const inputVal = ($('sourceInput')?.value || '').trim();
+            if(inputVal){
+                stepNum = 2;
+                targetEl = $('parse');
+                text = loc.onboardStep2;
+            } else {
+                stepNum = 1;
+                targetEl = $('sourceInput');
+                text = loc.onboardStep1;
+            }
+        }
+    } else if(onboardingStep4Pending && localStorage.getItem(ONBOARDING_KEY) !== '1'){
+        stepNum = 4;
+        targetEl = $('scan');
+        text = loc.onboardStep4;
+    } else {
+        clearOnboardingHighlight();
+        bubble.hidden = true;
+        return;
+    }
+
+    clearOnboardingHighlight();
+    if(!targetEl){
+        bubble.hidden = true;
+        return;
+    }
+
+    targetEl.classList.add('onboard-glow');
+    onboardingCurrentTarget = targetEl;
+    const pill = $('onboardStepPill');
+    if(pill) pill.textContent = `${stepNum} / 4`;
+    const skipBtn = $('onboardSkipBtn');
+    if(skipBtn) skipBtn.textContent = loc.skip;
+    const textEl = $('onboardBubbleText');
+    if(textEl) textEl.textContent = text;
+    bubble.hidden = false;
+    scheduleOnboardingPosition();
+}
+
+$('onboardSkipBtn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    completeOnboarding(true);
+});
+
+// ==========================================================================
+// 需求 C：平板（iPad / Android Tablet）與手機虛擬鍵盤防遮擋（visualViewport）
+// ==========================================================================
+const GUARDED_INPUT_IDS = new Set(['sourceInput', 'coreInput', 'editCoreKeywordInput']);
+let activeGuardedInput = null;
+let kbGuardTimer = null;
+
+function getInputActionContainer(inputEl){
+    if(!inputEl) return null;
+    if(inputEl.id === 'sourceInput') return inputEl.closest('.dashboard-bar') || inputEl;
+    if(inputEl.id === 'coreInput') return $('metaPreview') || inputEl;
+    if(inputEl.id === 'editCoreKeywordInput') return $('editSeriesBar') || inputEl;
+    return inputEl;
+}
+
+function getCompanionActionButton(inputEl){
+    if(!inputEl) return null;
+    if(inputEl.id === 'sourceInput') return ($('parse')?.style.display !== 'none' ? $('parse') : $('scan'));
+    if(inputEl.id === 'coreInput') return $('confirmAdd');
+    if(inputEl.id === 'editCoreKeywordInput') return $('btnSaveAndRescan');
+    return null;
+}
+
+function syncKeyboardViewportProtection(shouldScroll){
+    if(!isTouchOrTabletViewport()){
+        document.documentElement.style.setProperty('--kb-inset', '0px');
+        positionOnboardingBubble();
+        return;
+    }
+    const vv = window.visualViewport;
+    if(activeGuardedInput){
+        let kbHeight = 0;
+        if(vv){
+            kbHeight = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+        }
+        // 預留鍵盤動態緩衝高度（即使部分平板瀏覽器直接縮減 innerHeight 亦保留足夠底距）
+        const inset = kbHeight > 60 ? (kbHeight + 48) : 140;
+        document.documentElement.style.setProperty('--kb-inset', `${inset}px`);
+
+        if(shouldScroll){
+            const container = getInputActionContainer(activeGuardedInput);
+            if(container && typeof container.scrollIntoView === 'function'){
+                container.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            } else if(typeof activeGuardedInput.scrollIntoView === 'function'){
+                activeGuardedInput.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            }
+            const companionBtn = getCompanionActionButton(activeGuardedInput);
+            if(companionBtn && vv){
+                setTimeout(() => {
+                    const bRect = companionBtn.getBoundingClientRect();
+                    const visibleBottom = vv.offsetTop + vv.height - 14;
+                    if(bRect.bottom > visibleBottom){
+                        window.scrollBy({ top: bRect.bottom - visibleBottom + 18, behavior: 'smooth' });
+                    }
+                    positionOnboardingBubble();
+                }, 220);
+            }
+        }
+    } else {
+        document.documentElement.style.setProperty('--kb-inset', '0px');
+    }
+    positionOnboardingBubble();
+}
+
+document.addEventListener('focusin', (e) => {
+    const target = e.target;
+    if(target && GUARDED_INPUT_IDS.has(target.id)){
+        activeGuardedInput = target;
+        if(isTouchOrTabletViewport()){
+            clearTimeout(kbGuardTimer);
+            syncKeyboardViewportProtection(true);
+            kbGuardTimer = setTimeout(() => syncKeyboardViewportProtection(true), 320);
+        }
+    }
+});
+
+document.addEventListener('focusout', () => {
+    setTimeout(() => {
+        const cur = document.activeElement;
+        if(!cur || !GUARDED_INPUT_IDS.has(cur.id)){
+            activeGuardedInput = null;
+            document.documentElement.style.setProperty('--kb-inset', '0px');
+            positionOnboardingBubble();
+        }
+    }, 120);
+});
+
+if(window.visualViewport){
+    window.visualViewport.addEventListener('resize', () => {
+        if(activeGuardedInput && isTouchOrTabletViewport()){
+            syncKeyboardViewportProtection(true);
+        } else {
+            positionOnboardingBubble();
+        }
+    });
+    window.visualViewport.addEventListener('scroll', () => {
+        positionOnboardingBubble();
+    });
+}
+window.addEventListener('resize', () => {
+    const nowCols = getGridColumnCount();
+    if(nowCols !== lastGridCols){
+        lastGridCols = nowCols;
+        render();
+    } else {
+        positionOnboardingBubble();
+        updateFloatingCollapseFab();
+    }
+}, { passive: true });
+window.addEventListener('scroll', () => {
+    if(onboardingCurrentTarget) positionOnboardingBubble();
+}, { passive: true });
+window.addEventListener('load', () => {
+    scheduleOnboardingPosition();
+    updateFloatingCollapseFab();
+});
 
 // 按鈕事件綁定
 $('parse').onclick=prepare;
@@ -2134,11 +5035,19 @@ $('sourceInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();prepare();
 $('confirmAdd').onclick=addSeries;
 $('coreInput').addEventListener('input',updateCorePrompt);
 $('cancelPreview').onclick=hidePreview;
-$('scan').onclick=()=>scan();
+$('scan').onclick=()=>{
+    if(onboardingStep4Pending){
+        completeOnboarding(false);
+    }
+    scan();
+};
 $('viewMode').onchange=render;
 $('dedupe').onchange=render;
-$('trackSearch').oninput=renderTags;
-$('language')?.addEventListener('change', updateCorePrompt);
+$('language')?.addEventListener('change', (e) => {
+    const selectedLang = e.target.value;
+    try { localStorage.setItem(LANG_KEY, selectedLang); } catch(_){}
+    applyLanguage(selectedLang);
+});
 
 // 黑名單彈窗開啟與關閉
 function openBlacklistModal(){
@@ -2163,6 +5072,7 @@ $('blacklistModal')?.addEventListener('click', e => {
 $('blacklistModalBody')?.addEventListener('click', e => {
     const btn = e.target.closest('[data-del-blacklist-id]');
     if(!btn) return;
+    const loc = getUxLocale();
     const id = btn.dataset.delBlacklistId;
     const core = btn.dataset.delBlacklistCore;
     const idx = blacklist.findIndex(b => b.id === id && b.coreKeyword === core);
@@ -2170,21 +5080,32 @@ $('blacklistModalBody')?.addEventListener('click', e => {
         const removed = blacklist.splice(idx, 1)[0];
         save();
         renderBlacklistModal();
-        alert(`已將「${removed.title || removed.id}」從「${core}」劇名關鍵字黑名單中移除！下次巡檢可正常搜尋到。`);
-        showNoticeText(`已自「${core}」黑名單中移除，下次巡檢將可正常檢索。`, 'success');
+        alert(loc.alertBlacklistRemoved(removed.title || removed.id, core));
+        showNoticeKey('noticeBlacklistRemoved', 'success', core);
     }
 });
 
 $('sidebarClear').onclick=()=>{
-    if(confirm('確定要清空所有追蹤清單嗎？')){
+    const loc = getUxLocale();
+    if(confirm(loc.confirmClearAll)){
         series=[];catalog=[];unacknowledgedNewIds.clear();seen.clear();
-        active='all';save();render();showNoticeText('已清空所有追蹤清單','success');
+        active='all';expandedGroups.clear();
+        onboardingEmptyDismissed=false;onboardingStep4Pending=false;
+        save();render();showNoticeKey('noticeClearedAll','success');
     }
 };
 
 load();
-render();
+// 每次重新整理／重新登入皆重置為預設收合狀態（expandedGroups 僅存記憶體不寫入 localStorage）
+expandedGroups.clear();
+const savedLang = localStorage.getItem(LANG_KEY);
+if(savedLang && I18N[savedLang]){
+    applyLanguage(savedLang);
+} else {
+    applyLanguage($('language')?.value || 'zh-TW');
+}
 updateParseButtonState();
+updateFloatingCollapseFab();
 if(unacknowledgedNewIds.size > 0){
     showNewAlertNotice();
 }
